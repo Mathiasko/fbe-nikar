@@ -1,0 +1,197 @@
+---
+import { useTranslations, type Lang } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<div id="cookie-consent" class="cookie-consent" role="dialog" aria-label={lang === 'sk' ? 'Súhlas s cookies' : 'Cookie consent'}>
+  <div class="cookie-consent__content">
+    <p class="cookie-consent__message">{t('cookie.message')}</p>
+    <div class="cookie-consent__actions">
+      <button id="cookie-reject" class="cookie-consent__btn cookie-consent__btn--reject" type="button">
+        {t('cookie.reject')}
+      </button>
+      <button id="cookie-accept" class="cookie-consent__btn cookie-consent__btn--accept" type="button">
+        {t('cookie.accept')}
+      </button>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function() {
+    var STORAGE_KEY = 'nikar_cookie_consent';
+    var CONSENT_EXPIRY_DAYS = 365;
+
+    var banner = document.getElementById('cookie-consent');
+    var acceptBtn = document.getElementById('cookie-accept');
+    var rejectBtn = document.getElementById('cookie-reject');
+
+    var stored = getConsent();
+
+    if (stored === null) {
+      banner.classList.add('is-visible');
+    } else if (stored === 'accepted') {
+      loadGTM();
+    }
+
+    acceptBtn.addEventListener('click', function() {
+      setConsent('accepted');
+      banner.classList.remove('is-visible');
+      loadGTM();
+    });
+
+    rejectBtn.addEventListener('click', function() {
+      setConsent('rejected');
+      banner.classList.remove('is-visible');
+    });
+
+    function getConsent() {
+      try {
+        var data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!data || !data.value) return null;
+        if (data.expiry && Date.now() > data.expiry) {
+          localStorage.removeItem(STORAGE_KEY);
+          return null;
+        }
+        return data.value;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function setConsent(value) {
+      var data = {
+        value: value,
+        expiry: Date.now() + (CONSENT_EXPIRY_DAYS * 24 * 60 * 60 * 1000),
+        timestamp: new Date().toISOString()
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function loadGTM() {
+      if (window._gtmLoaded) return;
+      window._gtmLoaded = true;
+
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+
+      var script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-KFGS8PW5';
+      document.head.appendChild(script);
+    }
+  })();
+</script>
+
+<style>
+  .cookie-consent {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 999;
+    background-color: var(--color-background);
+    border-top: 3px solid var(--color-primary);
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
+    padding: 1.25rem 0;
+  }
+
+  .cookie-consent.is-visible {
+    display: block;
+  }
+
+  .cookie-consent__content {
+    max-width: var(--container-max-width);
+    margin: 0 auto;
+    padding: 0 var(--spacing-unit);
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .cookie-consent__message {
+    flex: 1;
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--color-text);
+    min-width: 200px;
+  }
+
+  .cookie-consent__actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .cookie-consent__btn {
+    padding: 0.625rem 1.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    border: 2px solid var(--color-primary);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+    white-space: nowrap;
+  }
+
+  .cookie-consent__btn--accept {
+    background-color: var(--color-primary);
+    color: white;
+  }
+
+  .cookie-consent__btn--accept:hover {
+    background-color: var(--color-primary-dark);
+    border-color: var(--color-primary-dark);
+  }
+
+  .cookie-consent__btn--reject {
+    background-color: transparent;
+    color: var(--color-primary-dark);
+  }
+
+  .cookie-consent__btn--reject:hover {
+    background-color: var(--color-primary);
+    color: white;
+  }
+
+  @media (max-width: 768px) {
+    .cookie-consent__content {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .cookie-consent__message {
+      min-width: auto;
+    }
+
+    .cookie-consent__actions {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .cookie-consent {
+      padding: 1rem 0;
+    }
+
+    .cookie-consent__actions {
+      flex-direction: column;
+    }
+
+    .cookie-consent__btn {
+      width: 100%;
+      text-align: center;
+    }
+  }
+</style>

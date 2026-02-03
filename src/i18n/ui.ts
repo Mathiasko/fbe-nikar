@@ -174,7 +174,13 @@ export const ui = {
     'parking.options.street': 'Parkovanie na ulici v okolí',
     'parking.instructions.title': 'Pokyny',
     'parking.instructions.text': 'Pri príchode sa prosím ohláste na recepcii. Parkovacie miesta sú k dispozícii na základe dostupnosti.',
-    'parking.note': 'Pre viac informácií o parkovaní nás kontaktujte vopred.'
+    'parking.note': 'Pre viac informácií o parkovaní nás kontaktujte vopred.',
+
+    // Cookie consent
+    'cookie.message': 'Táto stránka používa cookies na analýzu návštevnosti. Cookies nám pomáhajú zlepšovať naše služby.',
+    'cookie.accept': 'Súhlasím',
+    'cookie.reject': 'Odmietnuť',
+    'cookie.privacyNote': 'Analytické cookies sa načítajú len s vaším súhlasom.'
   },
   en: {
     // Navigation
@@ -342,7 +348,13 @@ export const ui = {
     'parking.options.street': 'Street parking in the surrounding area',
     'parking.instructions.title': 'Instructions',
     'parking.instructions.text': 'Please check in at reception upon arrival. Parking spaces are available on a first-come, first-served basis.',
-    'parking.note': 'For more information about parking, please contact us in advance.'
+    'parking.note': 'For more information about parking, please contact us in advance.',
+
+    // Cookie consent
+    'cookie.message': 'This website uses cookies for traffic analysis. Cookies help us improve our services.',
+    'cookie.accept': 'Accept',
+    'cookie.reject': 'Reject',
+    'cookie.privacyNote': 'Analytics cookies are loaded only with your consent.'
   }
 } as const;
 
