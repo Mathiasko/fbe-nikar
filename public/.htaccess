@@ -1,0 +1,117 @@
+# Force HTTPS
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Redirect www to non-www
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^(.*)$ https://%1/$1 [L,R=301]
+
+# Old site redirects (www.nikar.sk/?t=...&p=... URLs)
+# Slovak room pages
+RewriteCond %{QUERY_STRING} ^t=sk&p=hneda\.php$ [NC]
+RewriteRule ^/?$ /sk/miestnost/brown-101/? [L,R=301]
+
+RewriteCond %{QUERY_STRING} ^t=sk&p=zelena\.php$ [NC]
+RewriteRule ^/?$ /sk/miestnost/green-102/? [L,R=301]
+
+RewriteCond %{QUERY_STRING} ^t=sk&p=zlta\.php$ [NC]
+RewriteRule ^/?$ /sk/miestnost/yellow-201/? [L,R=301]
+
+RewriteCond %{QUERY_STRING} ^t=sk&p=modra\.php$ [NC]
+RewriteRule ^/?$ /sk/miestnost/blue-202/? [L,R=301]
+
+# Slovak other pages
+RewriteCond %{QUERY_STRING} ^t=sk&p=contact\.php$ [NC]
+RewriteRule ^/?$ /sk/kontakt/? [L,R=301]
+
+RewriteCond %{QUERY_STRING} ^t=sk&p=zariadenie\.php$ [NC]
+RewriteRule ^/?$ /sk/zariadenie-miestnosti/? [L,R=301]
+
+RewriteCond %{QUERY_STRING} ^t=sk&p=roomes\.php$ [NC]
+RewriteRule ^/?$ /sk/prehlad-miestnosti/? [L,R=301]
+
+# English room pages
+RewriteCond %{QUERY_STRING} ^t=en&p=hneda\.php$ [NC]
+RewriteRule ^/?$ /en/room/brown-101/? [L,R=301]
+
+RewriteCond %{QUERY_STRING} ^t=en&p=zelena\.php$ [NC]
+RewriteRule ^/?$ /en/room/green-102/? [L,R=301]
+
+RewriteCond %{QUERY_STRING} ^t=en&p=zlta\.php$ [NC]
+RewriteRule ^/?$ /en/room/yellow-201/? [L,R=301]
+
+RewriteCond %{QUERY_STRING} ^t=en&p=modra\.php$ [NC]
+RewriteRule ^/?$ /en/room/blue-202/? [L,R=301]
+
+# English other pages
+RewriteCond %{QUERY_STRING} ^t=en&p=contact\.php$ [NC]
+RewriteRule ^/?$ /en/contact/? [L,R=301]
+
+RewriteCond %{QUERY_STRING} ^t=en&p=zariadenie\.php$ [NC]
+RewriteRule ^/?$ /en/room-equipment/? [L,R=301]
+
+RewriteCond %{QUERY_STRING} ^t=en&p=roomes\.php$ [NC]
+RewriteRule ^/?$ /en/room-overview/? [L,R=301]
+
+# Root -> Slovak home (only a bare "/", so the old ?t=..&p=.. URLs above match first;
+# src/pages/index.astro keeps a meta-refresh fallback for anything else)
+RewriteCond %{QUERY_STRING} ^$
+RewriteRule ^$ /sk/ [L,R=301]
+
+# Custom 404 page (built from src/pages/404.astro)
+ErrorDocument 404 /404.html
+
+# Set charset encoding
+AddDefaultCharset UTF-8
+
+# Enable GZip compression
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html
+  AddOutputFilterByType DEFLATE text/css
+  AddOutputFilterByType DEFLATE text/javascript
+  AddOutputFilterByType DEFLATE application/javascript
+  AddOutputFilterByType DEFLATE application/json
+  AddOutputFilterByType DEFLATE application/xml
+  AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>
+
+# Browser caching
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 hour"
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType application/json "access plus 5 minutes"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType image/x-icon "access plus 30 days"
+  ExpiresByType image/vnd.microsoft.icon "access plus 30 days"
+</IfModule>
+
+<IfModule mod_headers.c>
+  <IfModule mod_setenvif.c>
+    SetEnvIf Request_URI "^/_astro/" NIKAR_HASHED_ASSET
+    SetEnvIf Request_URI "^/images/" NIKAR_IMAGE
+  </IfModule>
+
+  # /_astro/ files have a content hash in their name, so they never change
+  Header set Cache-Control "public, max-age=31536000, immutable" env=NIKAR_HASHED_ASSET
+
+  # Unhashed images in /images/ may be replaced in place: cache for 30 days
+  Header set Cache-Control "public, max-age=2592000" env=NIKAR_IMAGE
+
+  # HTML must always be revalidated so new deploys show up immediately
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+
+  # prices.json is edited directly on the server: keep the cache short
+  <Files "prices.json">
+    Header set Cache-Control "public, max-age=300"
+  </Files>
+</IfModule>

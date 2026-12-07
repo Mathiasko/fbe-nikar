@@ -24,6 +24,17 @@ const t = useTranslations(lang);
 </div>
 
 <script is:inline>
+  /*
+   * Consent storage + banner. Exposes window.nikarConsent for other components
+   * (Google reviews, contact-page map, footer "Cookie settings"):
+   *   nikarConsent.get()    -> 'accepted' | 'rejected' | null
+   *   nikarConsent.has()    -> true when third-party content may be loaded
+   *   nikarConsent.accept() -> same as the banner's accept button
+   *   nikarConsent.reset()  -> withdraw consent and show the banner again
+   * Accepting also fires the window event 'nikar:consent-accepted'.
+   * This script sits at the end of <body>, so components rendered earlier
+   * should wait for DOMContentLoaded before using window.nikarConsent.
+   */
   (function() {
     var STORAGE_KEY = 'nikar_cookie_consent';
     var CONSENT_EXPIRY_DAYS = 365;
@@ -31,6 +42,13 @@ const t = useTranslations(lang);
     var banner = document.getElementById('cookie-consent');
     var acceptBtn = document.getElementById('cookie-accept');
     var rejectBtn = document.getElementById('cookie-reject');
+
+    window.nikarConsent = {
+      get: getConsent,
+      has: function() { return getConsent() === 'accepted'; },
+      accept: accept,
+      reset: reset
+    };
 
     var stored = getConsent();
 
@@ -40,16 +58,48 @@ const t = useTranslations(lang);
       loadGTM();
     }
 
-    acceptBtn.addEventListener('click', function() {
-      setConsent('accepted');
-      banner.classList.remove('is-visible');
-      loadGTM();
-    });
+    acceptBtn.addEventListener('click', accept);
 
     rejectBtn.addEventListener('click', function() {
       setConsent('rejected');
       banner.classList.remove('is-visible');
     });
+
+    function accept() {
+      setConsent('accepted');
+      banner.classList.remove('is-visible');
+      loadGTM();
+      window.dispatchEvent(new Event('nikar:consent-accepted'));
+    }
+
+    function reset() {
+      var hadAccepted = getConsent() === 'accepted';
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      if (hadAccepted) {
+        // Drop the Google Analytics cookies and reload, so GA, the reviews
+        // widget and the map are no longer running on the page.
+        clearAnalyticsCookies();
+        window.location.reload();
+        return;
+      }
+      banner.classList.add('is-visible');
+      acceptBtn.focus();
+    }
+
+    function clearAnalyticsCookies() {
+      var host = window.location.hostname;
+      var domains = ['', host, '.' + host, '.' + host.replace(/^www\./, '')];
+      document.cookie.split(';').forEach(function(cookie) {
+        var name = cookie.split('=')[0].trim();
+        if (!/^_ga/.test(name)) return;
+        domains.forEach(function(domain) {
+          document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' +
+            (domain ? '; domain=' + domain : '');
+        });
+      });
+    }
 
     function getConsent() {
       try {
@@ -81,11 +131,15 @@ const t = useTranslations(lang);
       window._gtmLoaded = true;
 
       window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+      function gtag(){window.dataLayer.push(arguments);}
 
       var script = document.createElement('script');
       script.async = true;
-      script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-KFGS8PW5';
+      script.src = 'https://www.googletagmanager.com/gtag/js?id=G-732L1376EW';
+      script.onload = function() {
+        gtag('js', new Date());
+        gtag('config', 'G-732L1376EW');
+      };
       document.head.appendChild(script);
     }
   })();

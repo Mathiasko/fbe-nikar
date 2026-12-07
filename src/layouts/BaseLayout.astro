@@ -2,17 +2,68 @@
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CookieConsent from '../components/CookieConsent.astro';
+import { getImage } from 'astro:assets';
 import '../styles/global.css';
-import type { Lang } from '../i18n/utils';
+import { getAlternateLanguagePath, useTranslations, type Lang } from '../i18n/utils';
+import ogPhoto from '../../public/images/home3.webp';
 
 interface Props {
   title: string;
   description: string;
   lang: Lang;
+  /** For pages that must not be indexed (e.g. 404): no canonical/hreflang. */
+  noindex?: boolean;
 }
 
-const { title, description, lang } = Astro.props;
+const { title, description, lang, noindex = false } = Astro.props;
 const currentPath = Astro.url.pathname;
+// The 404 page is served at arbitrary URLs: point its header (language links)
+// at the home pages instead of at /404/.
+const headerPath = noindex ? `/${lang}/` : currentPath;
+const t = useTranslations(lang);
+
+// Absolute URLs need `site` from astro.config.mjs (https://nikar.sk).
+const site = Astro.site ?? new URL('https://nikar.sk');
+const absolute = (path: string) => new URL(path, site).href;
+
+const canonicalUrl = absolute(currentPath);
+const skPath = lang === 'sk' ? currentPath : getAlternateLanguagePath(currentPath, 'sk');
+const enPath = lang === 'en' ? currentPath : getAlternateLanguagePath(currentPath, 'en');
+
+// Social preview image: a training-room photo, re-encoded as JPEG because not
+// every social network accepts WebP.
+const ogImage = await getImage({ src: ogPhoto, width: 1200, format: 'jpg' });
+const ogImageUrl = absolute(ogImage.src);
+
+// Structured data for the business, on the home pages only. Everything here
+// comes from the contact page / footer content.
+const isHome = currentPath === `/${lang}/`;
+const localBusiness = isHome
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'LocalBusiness',
+      name: t('ui.siteName'),
+      legalName: 'NIKAR s.r.o.',
+      url: absolute(`/${lang}/`),
+      image: ogImageUrl,
+      telephone: '+421254642652',
+      email: 'info@nikar.sk',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: 'Liptovská 10',
+        postalCode: '821 09',
+        addressLocality: 'Bratislava',
+        addressCountry: 'SK'
+      },
+      openingHoursSpecification: {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+        opens: '08:00',
+        closes: '17:00'
+      },
+      hasMap: 'https://www.google.com/maps/search/?api=1&query=Liptovsk%C3%A1+10%2C+821+09+Bratislava'
+    }
+  : null;
 ---
 
 <!doctype html>
@@ -21,10 +72,40 @@ const currentPath = Astro.url.pathname;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.ico" />
     <title>{title}</title>
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <>
+        <link rel="canonical" href={canonicalUrl} />
+        <link rel="alternate" hreflang="sk" href={absolute(skPath)} />
+        <link rel="alternate" hreflang="en" href={absolute(enPath)} />
+        <link rel="alternate" hreflang="x-default" href={absolute(skPath)} />
+      </>
+    )}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={t('ui.siteName')} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonicalUrl} />}
+    <meta property="og:locale" content={lang === 'sk' ? 'sk_SK' : 'en_US'} />
+    <meta property="og:locale:alternate" content={lang === 'sk' ? 'en_US' : 'sk_SK'} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content={String(ogImage.attributes.width)} />
+    <meta property="og:image:height" content={String(ogImage.attributes.height)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {localBusiness && (
+      <script type="application/ld+json" set:html={JSON.stringify(localBusiness)} />
+    )}
   </head>
   <body>
-    <Header lang={lang} currentPath={currentPath} />
+    <Header lang={lang} currentPath={headerPath} />
     <main class="main">
       <div class="container">
         <slot />

@@ -11,6 +11,7 @@ import type { Room } from '../data/rooms';
 import { featureKeys } from '../data/rooms';
 import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
+import { contrastRatio } from '../lib/color';
 
 interface Props {
   rooms: Room[];
@@ -32,6 +33,15 @@ const featureTranslationKeys: Record<string, string> = {
   airConditioning: 'room.feature.airConditioning',
   audioSystem: 'room.feature.audioSystem'
 };
+
+// Header cell colors with WCAG AA text contrast (4.5:1): keep the room color with white
+// or dark text where that passes (yellow gets dark text), else use the darker textColor.
+const AA = 4.5;
+const headerStyle = (room: Room) => {
+  if (contrastRatio('#ffffff', room.color) >= AA) return `background-color: ${room.color}; color: #ffffff;`;
+  if (contrastRatio('#333333', room.color) >= AA) return `background-color: ${room.color}; color: #333333;`;
+  return `background-color: ${room.textColor}; color: #ffffff;`;
+};
 ---
 
 <div class="room-comparison-section">
@@ -44,7 +54,7 @@ const featureTranslationKeys: Record<string, string> = {
           {rooms.map((room) => {
             const roomUrl = lang === 'sk' ? `/sk/miestnost/${room.id}/` : `/en/room/${room.id}/`;
             return (
-              <th class={`room-header room-header--${room.id.split('-')[0]}`} style={`background-color: ${room.color};`}>
+              <th class={`room-header room-header--${room.id.split('-')[0]}`} style={headerStyle(room)}>
                 <a href={roomUrl} class="room-header__link">
                   {room.name[lang]}
                 </a>
@@ -123,12 +133,11 @@ const featureTranslationKeys: Record<string, string> = {
   }
 
   .room-header {
-    color: white;
     min-width: 100px;
   }
 
   .room-header__link {
-    color: white;
+    color: inherit;
     text-decoration: none;
     display: block;
   }
