@@ -1,5 +1,5 @@
 ---
-import { getNavItems, getAlternateLanguagePath, getLocalizedPath, useTranslations, type Lang } from '../i18n/utils';
+import { getNavItems, getAlternateLanguagePath, getLocalizedPath, getRoomPath, useTranslations, type Lang } from '../i18n/utils';
 import { languages } from '../i18n/ui';
 import { rooms } from '../data/rooms';
 
@@ -19,7 +19,8 @@ const enPath = lang === 'en' ? currentPath : getAlternateLanguagePath(currentPat
 // Room overview path for dropdown detection
 const roomOverviewPath = getLocalizedPath('room-overview', lang);
 const roomEquipmentPath = getLocalizedPath('room-equipment', lang);
-const roomDetailBasePath = lang === 'sk' ? '/sk/miestnost' : '/en/room';
+// Room detail pages share a prefix like /sk/miestnost/ (no trailing room id)
+const roomDetailBasePath = getRoomPath('', lang).replace(/\/+$/, '');
 
 // Filter out room-equipment from main nav (it will be in dropdown)
 const filteredNavItems = navItems.filter(item => item.href !== roomEquipmentPath);
@@ -76,8 +77,8 @@ const submenuId = 'nav-submenu-rooms';
                 {rooms.map((room) => (
                   <li>
                     <a
-                      href={`${roomDetailBasePath}/${room.id}/`}
-                      class:list={['dropdown-link', { active: currentPath === `${roomDetailBasePath}/${room.id}/` }]}
+                      href={getRoomPath(room.id, lang)}
+                      class:list={['dropdown-link', { active: currentPath === getRoomPath(room.id, lang) }]}
                       style={`border-left-color: ${room.color};`}
                     >
                       {room.name[lang]}

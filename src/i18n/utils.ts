@@ -40,6 +40,24 @@ export function getLocalizedPath(pageKey: keyof typeof slugs['sk'], lang: Lang):
   return `/${lang}/${slug}/`;
 }
 
+/** Slug of the room detail pages (/sk/miestnost/<id>/, /en/room/<id>/) */
+const roomSlugs = { sk: 'miestnost', en: 'room' } as const;
+
+/**
+ * Get the path of a room detail page in a given language
+ */
+export function getRoomPath(roomId: string, lang: Lang): string {
+  return `/${lang}/${roomSlugs[lang]}/${roomId}/`;
+}
+
+/**
+ * Get the path of a photo album page in a given language
+ * (album slugs are shared between languages, see src/data/albums.ts)
+ */
+export function getAlbumPath(albumSlug: string, lang: Lang): string {
+  return `${getLocalizedPath('photo-gallery', lang)}${albumSlug}/`;
+}
+
 /**
  * Get the equivalent path in another language
  * Converts from one language's path to another
@@ -52,17 +70,15 @@ export function getAlternateLanguagePath(currentPath: string, targetLang: Lang):
   const currentSlug = pathParts[1] || '';
 
   // Handle room detail pages: /en/room/[id] <-> /sk/miestnost/[id]
-  if (currentSlug === 'room' || currentSlug === 'miestnost') {
-    const roomId = pathParts[2] || '';
-    const targetSlug = targetLang === 'sk' ? 'miestnost' : 'room';
-    return `/${targetLang}/${targetSlug}/${roomId}/`;
+  if (currentSlug === roomSlugs.en || currentSlug === roomSlugs.sk) {
+    return getRoomPath(pathParts[2] || '', targetLang);
   }
 
   // Handle album pages: /sk/fotogaleria/[slug] <-> /en/photo-gallery/[slug]
   // (album slugs are shared between languages, see src/data/albums.ts)
   const albumSlug = pathParts[2];
   if (albumSlug && currentSlug === slugs[currentLang]['photo-gallery']) {
-    return `/${targetLang}/${slugs[targetLang]['photo-gallery']}/${albumSlug}/`;
+    return getAlbumPath(albumSlug, targetLang);
   }
 
   // Find the page key from the current slug

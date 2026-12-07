@@ -82,11 +82,27 @@ export const ui = {
     'home.about.service.text': 'Zabezpečíme pre vás catering, občerstvenie počas prestávok (coffee break) aj obedové menu, aby vaša akcia prebehla bez starostí.',
     'home.services.title': 'Konferenčné priestory pre každú príležitosť',
     'home.services.text': 'Naše konferenčné priestory v Bratislave sú vhodné pre širokú škálu podujatí – od odborných IT kurzov a certifikačných školení až po mäkké zručnosti (soft-skills) a strategické workshopy. Vďaka profesionálnemu prístupu NIKAR Training Center získate partnera, ktorý rozumie potrebám moderného vzdelávania. Vaša spokojnosť a úspech vášho školenia sú pre nás prioritou.',
+    'home.heroAlt': 'Pracovné stretnutie na zelenej terase NIKAR Training Center',
+    'home.gallery.teamBuildingAlt': 'Teambuildingová aktivita účastníkov školenia na terase',
+    'home.gallery.trainerAlt': 'Lektor prezentuje na interaktívnej obrazovke počas školenia',
+    'home.gallery.workshopAlt': 'Účastníci workshopu diskutujú pri stole v školiacej miestnosti',
+    'home.partner.kcckbAlt': 'Kompetenčné a certifikačné centrum kybernetickej bezpečnosti',
 
     // Pricing page
     'pricing.roomRentals': 'Prenájom miestností',
     'pricing.catering': 'Catering a občerstvenie',
     'pricing.intro': 'Ponúkame flexibilné cenové možnosti pre prenájom školiacich priestorov a doplnkové služby.',
+    'pricing.table.room': 'Školiaca miestnosť',
+    'pricing.table.size': 'Veľkosť miestnosti',
+    'pricing.table.seating': 'Sedenie do „U“',
+    'pricing.table.pricePerDay': 'Cena za jeden deň (8:00 – 17:00)*',
+    'pricing.catering.item': 'Obed a občerstvenie',
+    'pricing.catering.price': 'Cena',
+    'pricing.catering.note': '*Možnosť dohodnúť individuálny rozsah občerstvenia',
+    'pricing.disclaimer.vat': 'Všetky ceny sú uvedené bez DPH.',
+    'pricing.disclaimer.hours': '* Cena za jeden deň platí v čase od 8:00 do 17:00 hod.',
+    'pricing.disclaimer.individual': 'V prípade záujmu o využitie miestnosti v inom čase je možná individuálna dohoda.',
+    'pricing.year': 'Cenník platí pre rok 2026.',
 
     // Room Overview page
     'roomOverview.intro': 'Ponúkame rôzne veľkosti miestností pre školenia, semináre a firemné stretnutia. Vyberte si priestor, ktorý najlepšie vyhovuje vašim potrebám.',
@@ -102,6 +118,18 @@ export const ui = {
     // Room details
     'room.backToOverview': 'Späť na prehľad miestností',
     'room.otherRooms': 'Ďalšie miestnosti',
+    'room.metaDescription': '{name} - {size} m², kapacita {capacity}',
+    'room.equipmentHeading': 'Vybavenie {color} školiacej miestnosti',
+    'room.capacityLabel': 'Počet miest pri sedení do „U“',
+    'room.seats': '{n} miest',
+    'room.photoAlt.main': '{name} – hlavná fotografia',
+    'room.photoAlt.photo': '{name} – fotografia {n}',
+    'room.photoAlt.floorplan': '{name} – pôdorys poschodia',
+    // Room colour as used in 'room.equipmentHeading' (genitive in Slovak)
+    'room.color.brown': 'hnedej',
+    'room.color.green': 'zelenej',
+    'room.color.yellow': 'žltej',
+    'room.color.blue': 'modrej',
 
     // Room feature labels
     'room.feature.label': 'Vlastnosť',
@@ -122,6 +150,7 @@ export const ui = {
     'roomEquipment.intro': 'Všetky naše miestnosti sú vybavené moderným zariadením pre profesionálne školenia a prezentácie.',
     'roomEquipment.additionalNote': 'Ďalšie vybavenie na požiadanie',
     'roomEquipment.additionalText': 'Pre špeciálne požiadavky nás kontaktujte. Radi vám pripravíme miestnosť presne podľa vašich potrieb.',
+    'roomEquipment.brandLogoAlt': 'Logo {brand}',
 
     // Support Services page
     'supportServices.refreshments': 'Občerstvenie',
@@ -247,11 +276,27 @@ export const ui = {
     'home.about.service.text': 'We provide catering, coffee break refreshments, and lunch menus so your event runs without worries.',
     'home.services.title': 'Conference Facilities for Every Occasion',
     'home.services.text': 'Our conference facilities in Bratislava are suitable for a wide range of events — from professional IT courses and certification training to soft skills and strategic workshops. With the professional approach of NIKAR Training Center, you gain a partner who understands the needs of modern education. Your satisfaction and the success of your training are our priority.',
+    'home.heroAlt': 'Business meeting on the green terrace of NIKAR Training Center',
+    'home.gallery.teamBuildingAlt': 'Team-building activity with training participants on the terrace',
+    'home.gallery.trainerAlt': 'Trainer presenting on an interactive screen during a training session',
+    'home.gallery.workshopAlt': 'Workshop participants in discussion around a table in a training room',
+    'home.partner.kcckbAlt': 'Competence and Certification Center for Cyber Security',
 
     // Pricing page
     'pricing.roomRentals': 'Room Rentals',
     'pricing.catering': 'Catering & Refreshments',
     'pricing.intro': 'We offer flexible pricing options for training room rentals and additional services.',
+    'pricing.table.room': 'Training Room',
+    'pricing.table.size': 'Room size',
+    'pricing.table.seating': 'U-shape seating',
+    'pricing.table.pricePerDay': 'Price per day (8:00-17:00)*',
+    'pricing.catering.item': 'Lunch and Refreshments',
+    'pricing.catering.price': 'Price',
+    'pricing.catering.note': '*Option to arrange individual refreshment packages',
+    'pricing.disclaimer.vat': 'All prices are listed without VAT.',
+    'pricing.disclaimer.hours': '* Price per day applies from 8:00 AM to 5:00 PM.',
+    'pricing.disclaimer.individual': 'Individual arrangements are possible for use outside these hours.',
+    'pricing.year': 'Price list valid for 2026.',
 
     // Room Overview page
     'roomOverview.intro': 'We offer various room sizes for training sessions, seminars, and corporate meetings. Choose the space that best suits your needs.',
@@ -267,6 +312,18 @@ export const ui = {
     // Room details
     'room.backToOverview': 'Back to Room Overview',
     'room.otherRooms': 'Other rooms',
+    'room.metaDescription': '{name} - {size} m², capacity {capacity}',
+    'room.equipmentHeading': '{color} training room equipment',
+    'room.capacityLabel': 'Capacity (U-shape seating)',
+    'room.seats': '{n} seats',
+    'room.photoAlt.main': '{name} – main photo',
+    'room.photoAlt.photo': '{name} – photo {n}',
+    'room.photoAlt.floorplan': '{name} – floor plan',
+    // Room colour as used in 'room.equipmentHeading'
+    'room.color.brown': 'Brown',
+    'room.color.green': 'Green',
+    'room.color.yellow': 'Yellow',
+    'room.color.blue': 'Blue',
 
     // Room feature labels
     'room.feature.label': 'Feature',
@@ -287,6 +344,7 @@ export const ui = {
     'roomEquipment.intro': 'All our rooms are equipped with modern equipment for professional training and presentations.',
     'roomEquipment.additionalNote': 'Additional Equipment on Request',
     'roomEquipment.additionalText': 'For special requirements, please contact us. We will be happy to prepare the room according to your specific needs.',
+    'roomEquipment.brandLogoAlt': '{brand} logo',
 
     // Support Services page
     'supportServices.refreshments': 'Refreshments',
