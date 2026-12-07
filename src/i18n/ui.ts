@@ -188,7 +188,7 @@ export const ui = {
     'contact.mapTitle': 'Kde nás nájdete',
 
     // Cookie consent
-    'cookie.message': 'Táto stránka používa cookies na analýzu návštevnosti a zobrazenie obsahu tretích strán (recenzie Google, mapa). Cookies nám pomáhajú zlepšovať naše služby.',
+    'cookie.message': 'Táto stránka používa cookies na analýzu návštevnosti a zobrazenie mapy Google. Cookies nám pomáhajú zlepšovať naše služby.',
     'cookie.accept': 'Súhlasím',
     'cookie.reject': 'Odmietnuť',
     'cookie.privacyNote': 'Analytické cookies sa načítajú len s vaším súhlasom.',
@@ -199,8 +199,22 @@ export const ui = {
 
     // Google reviews
     'reviews.title': 'Čo o nás hovoria klienti',
-    'reviews.consentNeeded': 'Recenzie z Google sa zobrazia po prijatí cookies.',
-    'reviews.showReviews': 'Prijať cookies a zobraziť recenzie'
+    'reviews.titleRatingOnly': 'Naše hodnotenie na Google',
+    'reviews.label.excellent': 'Vynikajúce',
+    'reviews.label.veryGood': 'Veľmi dobré',
+    'reviews.label.good': 'Dobré',
+    'reviews.basedOn.one': 'na základe {count} recenzie',
+    'reviews.basedOn.other': 'na základe {count} recenzií',
+    'reviews.starsLabel': 'Hodnotenie {rating} z 5 hviezdičiek',
+    'reviews.seeAll': 'Všetky recenzie na Google',
+    'reviews.write': 'Napísať recenziu',
+    'reviews.listLabel': 'Recenzie z Google',
+    'reviews.prev': 'Predchádzajúce recenzie',
+    'reviews.next': 'Ďalšie recenzie',
+    'reviews.readMore': 'Čítať viac',
+    'reviews.readLess': 'Zobraziť menej',
+    'reviews.translated': 'Preložené Googlom',
+    'reviews.ratingOnly': 'Tento používateľ zanechal iba hodnotenie.'
   },
   en: {
     // Navigation
@@ -382,7 +396,7 @@ export const ui = {
     'contact.mapTitle': 'Find us',
 
     // Cookie consent
-    'cookie.message': 'This website uses cookies for traffic analysis and to display third-party content (Google reviews, map). Cookies help us improve our services.',
+    'cookie.message': 'This website uses cookies for traffic analysis and to display Google Maps. Cookies help us improve our services.',
     'cookie.accept': 'Accept',
     'cookie.reject': 'Reject',
     'cookie.privacyNote': 'Analytics cookies are loaded only with your consent.',
@@ -393,8 +407,22 @@ export const ui = {
 
     // Google reviews
     'reviews.title': 'What our clients say',
-    'reviews.consentNeeded': 'Google reviews are shown once you accept cookies.',
-    'reviews.showReviews': 'Accept cookies and show reviews'
+    'reviews.titleRatingOnly': 'Our rating on Google',
+    'reviews.label.excellent': 'Excellent',
+    'reviews.label.veryGood': 'Very good',
+    'reviews.label.good': 'Good',
+    'reviews.basedOn.one': 'based on {count} review',
+    'reviews.basedOn.other': 'based on {count} reviews',
+    'reviews.starsLabel': 'Rated {rating} out of 5 stars',
+    'reviews.seeAll': 'All reviews on Google',
+    'reviews.write': 'Write a review',
+    'reviews.listLabel': 'Google reviews',
+    'reviews.prev': 'Previous reviews',
+    'reviews.next': 'More reviews',
+    'reviews.readMore': 'Read more',
+    'reviews.readLess': 'Show less',
+    'reviews.translated': 'Translated by Google',
+    'reviews.ratingOnly': 'This reviewer left a rating only.'
   }
 } as const;
 

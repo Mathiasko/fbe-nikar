@@ -119,3 +119,17 @@ The site runs at `http://localhost:4321`
 ## Support
 
 For questions about this website, contact your developer.
+
+## Google rating (home page)
+
+The Google rating badge is fetched from the Google Places API **at build time**
+(`src/lib/google-reviews.ts`). It needs `GOOGLE_PLACES_API_KEY` and
+`GOOGLE_PLACE_ID` in `.env` (see `.env.example`); without them the section is
+simply left out and the build still works.
+
+- The rating is baked into the HTML, so **rebuild and re-upload at least once a
+  month** to keep it current (Google's terms also expect refreshed data).
+- Google does not return review texts to API keys billed in the EU (Maps
+  Platform EEA terms, July 2025), so the site shows the rating badge with links
+  to all reviews on Google. Review cards render automatically if review data is
+  ever returned.

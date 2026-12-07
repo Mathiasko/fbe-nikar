@@ -1,15 +1,19 @@
 ---
 /**
- * Google reviews widget (Trustindex).
+ * Google reviews section, rendered at build time (see src/lib/google-reviews.ts).
  *
- * The widget is created at trustindex.io (connected to the NIKAR Training Center
- * Google Business Profile). Its ID goes in PUBLIC_TRUSTINDEX_WIDGET_ID in .env;
- * when the ID is empty the section is not rendered at all.
+ * Everything is static HTML: reviewer photos are downloaded and optimized at
+ * build time, so visitors' browsers never contact Google and no cookie
+ * consent is needed. When reviews aren't available (no API key, API error),
+ * the section is left out entirely.
  *
- * Trustindex loads third-party scripts and Google profile photos, so the widget
- * is only loaded after the visitor accepts cookies (see CookieConsent.astro).
+ * Layout: rating summary on the left, a horizontally scrolling row of review
+ * cards on the right (native scroll + scroll-snap; the arrow buttons are a
+ * progressive enhancement).
  */
+import { getImage } from 'astro:assets';
 import { useTranslations, type Lang } from '../i18n/utils';
+import { getGoogleReviews, type GoogleReview } from '../lib/google-reviews';
 
 interface Props {
   lang: Lang;
@@ -17,76 +21,206 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-const widgetId = (import.meta.env.PUBLIC_TRUSTINDEX_WIDGET_ID ?? '').trim();
+const data = await getGoogleReviews(lang);
+
+const locale = lang === 'sk' ? 'sk-SK' : 'en-GB';
+const dateFormat = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' });
+const ratingFormat = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+function ratingLabel(rating: number): string {
+  if (rating >= 4.5) return t('reviews.label.excellent');
+  if (rating >= 4) return t('reviews.label.veryGood');
+  return t('reviews.label.good');
+}
+
+function starsLabel(rating: number): string {
+  return t('reviews.starsLabel').replace('{rating}', ratingFormat.format(rating));
+}
+
+function basedOn(count: number): string {
+  return t(count === 1 ? 'reviews.basedOn.one' : 'reviews.basedOn.other').replace('{count}', String(count));
+}
+
+const AVATAR_COLORS = ['#1a73e8', '#d93025', '#188038', '#e37400', '#9334e6', '#00796b', '#c2185b', '#5f6368'];
+
+function initialsColor(name: string): string {
+  let hash = 0;
+  for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+}
+
+/** Download + optimize the reviewer photo at build time; null → initials avatar. */
+async function avatarSrc(review: GoogleReview): Promise<string | null> {
+  if (!review.authorPhotoUri) return null;
+  try {
+    // Astro fetches remote images later in the build and a failed download
+    // there aborts the whole build — so check the photo is reachable first
+    // (Google profile photo URLs do expire).
+    const probe = await fetch(review.authorPhotoUri, { signal: AbortSignal.timeout(10_000) });
+    if (!probe.ok || !probe.headers.get('content-type')?.startsWith('image/')) {
+      throw new Error(`HTTP ${probe.status}`);
+    }
+    await probe.arrayBuffer();
+    const image = await getImage({ src: review.authorPhotoUri, width: 96, height: 96, format: 'webp' });
+    return image.src;
+  } catch (error) {
+    console.warn(`[google-reviews] Avatar skipped for ${review.authorName}: ${(error as Error).message}`);
+    return null;
+  }
+}
+
+const cards = data
+  ? await Promise.all(
+      data.reviews.map(async (review) => ({
+        ...review,
+        avatar: await avatarSrc(review),
+        initial: review.authorName.trim().charAt(0).toUpperCase(),
+        color: initialsColor(review.authorName),
+        date: dateFormat.format(new Date(review.publishTime)),
+      })),
+    )
+  : [];
+
+// Google doesn't return review texts to EEA-billed API keys (Maps Platform EEA
+// terms, July 2025) — then only the rating summary is shown, as a badge.
+const hasCards = cards.length > 0;
+
+const summaryFill = data ? `${Math.max(0, Math.min(100, (data.rating / 5) * 100))}%` : '0%';
 ---
 
-{widgetId && (
-  <section class="google-reviews" aria-labelledby="google-reviews-title">
-    <h2 id="google-reviews-title" class="google-reviews__title">{t('reviews.title')}</h2>
+{data && (
+  <section class="google-reviews" aria-labelledby="google-reviews-title" data-google-reviews>
+    <h2 id="google-reviews-title" class="google-reviews__title">{t(hasCards ? 'reviews.title' : 'reviews.titleRatingOnly')}</h2>
 
-    <div id="google-reviews-widget" class="google-reviews__widget"></div>
+    <div class:list={['google-reviews__layout', { 'google-reviews__layout--summary-only': !hasCards }]}>
+      <div class="reviews-summary">
+        <p class="reviews-summary__label">{ratingLabel(data.rating)}</p>
+        <div class="stars stars--large" role="img" aria-label={starsLabel(data.rating)}>
+          <span class="stars__fill" style={`width: ${summaryFill}`}></span>
+        </div>
+        <p class="reviews-summary__count">
+          <span class="reviews-summary__rating">{ratingFormat.format(data.rating)}</span>
+          {' · '}
+          {basedOn(data.reviewCount)}
+        </p>
+        <p class="google-wordmark" aria-label="Google">
+          <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
+        </p>
+        <p class="reviews-summary__links">
+          <a href={data.reviewsUri} target="_blank" rel="noopener noreferrer">{t('reviews.seeAll')}</a>
+          {data.writeReviewUri && (
+            <a href={data.writeReviewUri} target="_blank" rel="noopener noreferrer">{t('reviews.write')}</a>
+          )}
+        </p>
+      </div>
 
-    <div id="google-reviews-placeholder" class="google-reviews__placeholder" hidden>
-      <p>{t('reviews.consentNeeded')}</p>
-      <button id="google-reviews-accept" type="button" class="google-reviews__btn">
-        {t('reviews.showReviews')}
-      </button>
+      {hasCards && (
+        <div class="reviews-carousel">
+          <button type="button" class="reviews-carousel__nav reviews-carousel__nav--prev" data-dir="-1" aria-label={t('reviews.prev')} hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+
+          <ul class="reviews-track" tabindex="0" aria-label={t('reviews.listLabel')}>
+            {cards.map((review) => (
+              <li class="review-card">
+                <div class="review-card__header">
+                  {review.avatar ? (
+                    <img class="review-card__avatar" src={review.avatar} alt="" width="48" height="48" loading="lazy" decoding="async" />
+                  ) : (
+                    <span class="review-card__avatar review-card__avatar--initial" style={`background-color: ${review.color}`} aria-hidden="true">
+                      {review.initial}
+                    </span>
+                  )}
+                  <div class="review-card__meta">
+                    {review.authorUri ? (
+                      <a class="review-card__author" href={review.authorUri} target="_blank" rel="noopener noreferrer">{review.authorName}</a>
+                    ) : (
+                      <span class="review-card__author">{review.authorName}</span>
+                    )}
+                    <time class="review-card__date" datetime={review.publishTime}>{review.date}</time>
+                  </div>
+                  <svg class="review-card__g" viewBox="0 0 48 48" aria-hidden="true">
+                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+                  </svg>
+                </div>
+
+                <div class="stars" role="img" aria-label={starsLabel(review.rating)}>
+                  <span class="stars__fill" style={`width: ${(review.rating / 5) * 100}%`}></span>
+                </div>
+
+                {review.text ? (
+                  <>
+                    <p class="review-card__text" data-review-text>{review.text}</p>
+                    <button type="button" class="review-card__more" data-more={t('reviews.readMore')} data-less={t('reviews.readLess')} aria-expanded="false" hidden>
+                      {t('reviews.readMore')}
+                    </button>
+                    {review.translated && <p class="review-card__translated">{t('reviews.translated')}</p>}
+                  </>
+                ) : (
+                  <p class="review-card__text review-card__text--empty">{t('reviews.ratingOnly')}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+
+          <button type="button" class="reviews-carousel__nav reviews-carousel__nav--next" data-dir="1" aria-label={t('reviews.next')} hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+          </button>
+        </div>
+      )}
     </div>
   </section>
 )}
 
-{widgetId && (
-  <script is:inline define:vars={{ widgetId }}>
-    (function() {
-      var widget = document.getElementById('google-reviews-widget');
-      var placeholder = document.getElementById('google-reviews-placeholder');
-      var acceptBtn = document.getElementById('google-reviews-accept');
+<script>
+  function initReviews(section: HTMLElement) {
+    const track = section.querySelector<HTMLElement>('.reviews-track');
+    if (!track) return;
+    const prev = section.querySelector<HTMLButtonElement>('.reviews-carousel__nav--prev');
+    const next = section.querySelector<HTMLButtonElement>('.reviews-carousel__nav--next');
 
-      // window.nikarConsent comes from CookieConsent.astro (end of <body>).
-      function hasConsent() {
-        return !!(window.nikarConsent && window.nikarConsent.has());
-      }
-
-      function loadWidget() {
-        if (widget.dataset.loaded) return;
-        widget.dataset.loaded = '1';
-        placeholder.hidden = true;
-        // Trustindex renders the widget in place of its loader script tag.
-        var script = document.createElement('script');
-        script.defer = true;
-        script.async = true;
-        script.src = 'https://cdn.trustindex.io/loader.js?' + encodeURIComponent(widgetId);
-        widget.appendChild(script);
-      }
-
-      function init() {
-        if (hasConsent()) {
-          loadWidget();
-        } else if (!widget.dataset.loaded) {
-          placeholder.hidden = false;
-        }
-      }
-
-      if (window.nikarConsent || document.readyState !== 'loading') {
-        init();
-      } else {
-        document.addEventListener('DOMContentLoaded', init);
-      }
-
-      // Fired by CookieConsent.astro when the visitor accepts.
-      window.addEventListener('nikar:consent-accepted', loadWidget);
-
-      // Explicit opt-in from the placeholder: same as accepting in the banner.
-      acceptBtn.addEventListener('click', function() {
-        if (window.nikarConsent) {
-          window.nikarConsent.accept();
-        } else {
-          loadWidget();
-        }
+    // Arrow buttons: shown only when the row overflows, disabled at the ends.
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const overflow = max > 4;
+      for (const btn of [prev, next]) if (btn) btn.hidden = !overflow;
+      if (prev) prev.disabled = track.scrollLeft <= 4;
+      if (next) next.disabled = track.scrollLeft >= max - 4;
+    };
+    for (const btn of [prev, next]) {
+      btn?.addEventListener('click', () => {
+        const card = track.querySelector<HTMLElement>('.review-card');
+        const step = card ? card.offsetWidth + 24 : track.clientWidth;
+        track.scrollBy({ left: Number(btn.dataset.dir) * step, behavior: 'smooth' });
       });
-    })();
-  </script>
-)}
+    }
+    track.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(track);
+    update();
+
+    // "Read more": only for texts that are actually clamped.
+    for (const text of section.querySelectorAll<HTMLElement>('[data-review-text]')) {
+      const button = text.nextElementSibling as HTMLButtonElement | null;
+      if (!button?.matches('.review-card__more')) continue;
+      const check = () => {
+        if (text.classList.contains('is-expanded')) return;
+        button.hidden = text.scrollHeight <= text.clientHeight + 1;
+      };
+      button.addEventListener('click', () => {
+        const expanded = text.classList.toggle('is-expanded');
+        button.setAttribute('aria-expanded', String(expanded));
+        button.textContent = expanded ? button.dataset.less! : button.dataset.more!;
+      });
+      new ResizeObserver(check).observe(text);
+      check();
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-google-reviews]').forEach(initReviews);
+</script>
 
 <style>
   .google-reviews {
@@ -101,44 +235,303 @@ const widgetId = (import.meta.env.PUBLIC_TRUSTINDEX_WIDGET_ID ?? '').trim();
     color: var(--color-primary-dark);
   }
 
-  .google-reviews__widget {
-    min-height: 1px;
+  .google-reviews__layout {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
   }
 
-  .google-reviews__placeholder {
-    max-width: 36rem;
-    margin: 0 auto;
-    padding: 1.5rem;
+  .google-reviews__layout--summary-only {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  .google-reviews__layout--summary-only .reviews-summary {
+    padding: 1.75rem 2.5rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Summary */
+  .reviews-summary {
     text-align: center;
-    background-color: var(--color-background-alt);
-    border-radius: 8px;
-    color: var(--color-text-light);
   }
 
-  .google-reviews__placeholder[hidden] {
+  .reviews-summary__label {
+    margin: 0 0 0.5rem;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--color-text);
+  }
+
+  .reviews-summary__count {
+    margin: 0.5rem 0 0.25rem;
+    color: var(--color-text);
+  }
+
+  .reviews-summary__rating {
+    font-weight: 700;
+  }
+
+  .google-wordmark {
+    margin: 0.25rem 0 0.75rem;
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .g-blue { color: #4285f4; }
+  .g-red { color: #ea4335; }
+  .g-yellow { color: #fbbc05; }
+  .g-green { color: #34a853; }
+
+  .reviews-summary__links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    font-size: 0.875rem;
+  }
+
+  .reviews-summary__links a {
+    color: var(--color-primary-dark);
+  }
+
+  /* Stars: grey base with a gold overlay clipped to the rating */
+  .stars {
+    --star-size: 1.25rem;
+    position: relative;
+    display: inline-block;
+    width: calc(var(--star-size) * 5);
+    height: var(--star-size);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23dadce0' d='M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7L2 9.5l7.1-.6z'/%3E%3C/svg%3E") left / var(--star-size) repeat-x;
+  }
+
+  .stars__fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fbbc04' d='M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7L2 9.5l7.1-.6z'/%3E%3C/svg%3E") left / var(--star-size) repeat-x;
+  }
+
+  .stars--large {
+    --star-size: 2.25rem;
+  }
+
+  /* Carousel */
+  .reviews-carousel {
+    position: relative;
+  }
+
+  .reviews-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 1.5rem) / 2);
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0.5rem 0.25rem 1rem;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    outline-offset: 4px;
+  }
+
+  .reviews-track::-webkit-scrollbar {
     display: none;
   }
 
-  .google-reviews__placeholder p {
-    margin: 0 0 1rem;
+  .reviews-track:focus-visible {
+    outline: 2px solid var(--color-primary);
   }
 
-  .google-reviews__btn {
-    padding: 0.75rem 1.5rem;
+  .review-card {
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 15rem;
+    padding: 1.5rem;
+    background: var(--color-background);
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  .review-card__header {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+  }
+
+  .review-card__avatar {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .review-card__avatar--initial {
+    display: grid;
+    place-items: center;
+    font-size: 1.375rem;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .review-card__meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .review-card__author {
+    font-weight: 700;
+    color: var(--color-text);
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  a.review-card__author:hover {
+    text-decoration: underline;
+  }
+
+  .review-card__date {
+    font-size: 0.875rem;
+    color: var(--color-text-light);
+  }
+
+  .review-card__g {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    align-self: flex-start;
+  }
+
+  .review-card__text {
+    margin: 0;
+    color: var(--color-text);
+    line-height: 1.55;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
+    overflow: hidden;
+  }
+
+  .review-card__text.is-expanded {
+    display: block;
+  }
+
+  .review-card__text--empty {
+    color: var(--color-text-light);
+    font-style: italic;
+  }
+
+  .review-card__more {
+    align-self: flex-start;
+    padding: 0;
     font: inherit;
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
     font-weight: 600;
     color: var(--color-primary-dark);
-    background: transparent;
-    border: 2px solid var(--color-primary);
-    border-radius: 4px;
+    background: none;
+    border: 0;
     cursor: pointer;
-    transition: background-color 0.2s, color 0.2s;
+    text-decoration: underline;
   }
 
-  .google-reviews__btn:hover,
-  .google-reviews__btn:focus-visible {
-    background-color: var(--color-primary);
-    color: white;
+  .review-card__more[hidden] {
+    display: none;
+  }
+
+  .review-card__translated {
+    margin: auto 0 0;
+    font-size: 0.75rem;
+    color: var(--color-text-light);
+  }
+
+  .reviews-carousel__nav {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    cursor: pointer;
+    transform: translateY(-50%);
+  }
+
+  .reviews-carousel__nav[hidden] {
+    display: none;
+  }
+
+  .reviews-carousel__nav:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .reviews-carousel__nav:hover,
+  .reviews-carousel__nav:focus-visible {
+    border-color: var(--color-primary);
+  }
+
+  .reviews-carousel__nav svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: var(--color-text);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .reviews-carousel__nav--prev {
+    left: -1.25rem;
+  }
+
+  .reviews-carousel__nav--next {
+    right: -1.25rem;
+  }
+
+  @media (max-width: 900px) {
+    .google-reviews__layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+
+    .reviews-track {
+      grid-auto-columns: 85%;
+    }
+
+    .review-card {
+      min-height: 0;
+    }
+
+    .reviews-carousel__nav--prev {
+      left: -0.5rem;
+    }
+
+    .reviews-carousel__nav--next {
+      right: -0.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reviews-track {
+      scroll-behavior: auto;
+    }
   }
 </style>

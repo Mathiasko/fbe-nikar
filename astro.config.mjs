@@ -38,6 +38,11 @@ export default defineConfig({
     format: 'directory'
   },
   site,
+  image: {
+    // Google review avatars are downloaded and optimized at build time
+    // (src/components/GoogleReviews.astro), so visitors never hit Google.
+    remotePatterns: [{ protocol: 'https', hostname: '**.googleusercontent.com' }],
+  },
   integrations: [
     sitemap({
       // The root / is only a redirect to /sk/; 404 is not a real page.
