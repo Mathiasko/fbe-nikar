@@ -26,6 +26,8 @@ export function siteImage(path: string): ImageMetadata {
 export interface LightboxItem {
   src: string;
   srcset?: string;
+  /** `sizes` for the srcset: never wider than the photo itself (no upscaling) */
+  sizes?: string;
   alt: string;
 }
 
@@ -42,7 +44,11 @@ export async function lightboxImage(
   const width = Math.min(maxWidth, image.width);
   const widths = [800, 1200].filter((w) => w < width).concat(width);
   const result = await getImage({ src: image, width, widths });
-  return { src: result.src, srcset: result.srcSet.attribute || undefined, alt };
+  const srcset = result.srcSet.attribute || undefined;
+  // With srcset, the browser treats `sizes` as the image's display width — a
+  // plain "90vw" would stretch small photos (some albums are only 400px wide)
+  // to fill the screen and look blurry. Cap it at the photo's real width.
+  return { src: result.src, srcset, sizes: srcset ? `min(90vw, ${width}px)` : undefined, alt };
 }
 
 /**

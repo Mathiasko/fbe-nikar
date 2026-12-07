@@ -55,6 +55,7 @@ const hasMultiple = items.length > 1;
   interface Item {
     src: string;
     srcset?: string;
+    sizes?: string;
     alt: string;
   }
 
@@ -77,7 +78,7 @@ const hasMultiple = items.length > 1;
       const item = items[index];
       if (item.srcset) {
         img.srcset = item.srcset;
-        img.sizes = '90vw';
+        img.sizes = item.sizes || '90vw';
       } else {
         img.removeAttribute('srcset');
         img.removeAttribute('sizes');
