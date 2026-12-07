@@ -1,13 +1,21 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { useTranslations } from "../../i18n/utils";
-import Home1 from "../../../public/images/home1.webp";
-import Home2 from "../../../public/images/home2.webp";
-import Home3 from "../../../public/images/home3.webp";
-import Home4 from "../../../public/images/home4.webp";
-import Image from "astro/components/Image.astro";
+import Home1 from "../../assets/images/home1.webp";
+import Home2 from "../../assets/images/home2.webp";
+import Home3 from "../../assets/images/home3.webp";
+import Home4 from "../../assets/images/home4.webp";
+import { Image } from "astro:assets";
+import { siteImage } from "../../lib/images";
+import GoogleReviews from "../../components/GoogleReviews.astro";
 const lang = "sk";
 const t = useTranslations(lang);
+
+// Partner logos are shown at most 80px tall; never upscale the small ones.
+const logo = (path: string) => {
+	const image = siteImage(path);
+	return { src: image, height: Math.min(80, image.height), densities: [1, 2] };
+};
 ---
 
 <BaseLayout
@@ -18,10 +26,18 @@ const t = useTranslations(lang);
 	<section class="hero">
 		<div class="hero__image">
 			<!-- Placeholder for main hero image - terrace/garden view -->
-			<Image src={Home1} alt="Hero Image" width={1200} height={800} />
+			<Image
+				src={Home1}
+				alt="Pracovné stretnutie na zelenej terase NIKAR Training Center"
+				width={1200}
+				height={800}
+				widths={[480, 800, 1200]}
+				sizes="(max-width: 900px) 100vw, 560px"
+				priority
+			/>
 		</div>
 		<div class="hero__content">
-			<p class="hero__intro">{t("home.intro")}</p>
+			<h1 class="hero__intro">{t("home.intro")}</h1>
 			<p class="hero__detail">{t("home.introDetail")}</p>
 
 			<div class="hero__slogan">
@@ -37,21 +53,39 @@ const t = useTranslations(lang);
 		</div>
 	</section>
 
+	<!-- About Section -->
+	<section class="about">
+		<h2 class="about__title">{t("home.about.title")}</h2>
+		<p>{t("home.about.intro")}</p>
+		<ul class="about__list">
+			<li><strong>{t("home.about.rooms.label")}</strong> {t("home.about.rooms.text")}</li>
+			<li><strong>{t("home.about.capacity.label")}</strong> {t("home.about.capacity.text")}</li>
+			<li><strong>{t("home.about.access.label")}</strong> {t("home.about.access.text")}</li>
+			<li><strong>{t("home.about.service.label")}</strong> {t("home.about.service.text")}</li>
+		</ul>
+	</section>
+
+	<!-- Services Section -->
+	<section class="services">
+		<h2 class="services__title">{t("home.services.title")}</h2>
+		<p>{t("home.services.text")}</p>
+	</section>
+
 	<!-- Gallery Preview Section -->
 	<section class="gallery-preview">
 		<h2 class="gallery-preview__title">{t("home.featuredGallery")}</h2>
 		<div class="gallery-preview__grid">
 			<div class="gallery-preview__item">
 				<!-- Placeholder for training room image -->
-				<Image src={Home2} alt="Hero Image" width={1200} height={800} />
+				<Image src={Home2} alt="Teambuildingová aktivita účastníkov školenia na terase" width={800} height={533} widths={[400, 800]} sizes="(max-width: 600px) 100vw, (max-width: 900px) 50vw, 380px" />
 			</div>
 			<div class="gallery-preview__item">
 				<!-- Placeholder for training in progress -->
-				<Image src={Home3} alt="Hero Image" width={1200} height={800} />
+				<Image src={Home3} alt="Lektor prezentuje na interaktívnej obrazovke počas školenia" width={800} height={533} widths={[400, 800]} sizes="(max-width: 600px) 100vw, (max-width: 900px) 50vw, 380px" />
 			</div>
 			<div class="gallery-preview__item">
 				<!-- Placeholder for participants/discussion -->
-				<Image src={Home4} alt="Hero Image" width={1200} height={800} />
+				<Image src={Home4} alt="Účastníci workshopu diskutujú pri stole v školiacej miestnosti" width={800} height={533} widths={[400, 800]} sizes="(max-width: 600px) 100vw, (max-width: 900px) 50vw, 380px" />
 			</div>
 		</div>
 		<div class="gallery-preview__cta">
@@ -59,21 +93,24 @@ const t = useTranslations(lang);
 		</div>
 	</section>
 
+	<!-- Google Reviews -->
+	<GoogleReviews lang={lang} />
+
 	<!-- Partners Section -->
 	<section class="partners">
 		<h2 class="partners__title">{t("home.partners")}</h2>
 		<div class="partners__grid">
 			<a href="https://fbe.sk/" target="_blank" rel="noopener noreferrer" class="partners__item">
-				<img src="/images/FBE.webp" alt="FBE - For Business Excellence" />
+				<Image {...logo("/images/FBE.webp")} alt="FBE - For Business Excellence" />
 			</a>
 			<a href="https://cybercompetence.sk/" target="_blank" rel="noopener noreferrer" class="partners__item">
-				<img src="/images/KCCKB.webp" alt="Kompetenčné a certifikačné centrum kybernetickej bezpečnosti" />
+				<Image {...logo("/images/KCCKB.webp")} alt="Kompetenčné a certifikačné centrum kybernetickej bezpečnosti" />
 			</a>
 			<a href="https://www.omnicom.digital/" target="_blank" rel="noopener noreferrer" class="partners__item">
-				<img src="/images/omnicom.webp" alt="OMNICOM - IT consultancy & education" />
+				<Image {...logo("/images/omnicom.webp")} alt="OMNICOM - IT consultancy & education" />
 			</a>
 			<a href="https://www.volkswagen.sk/" target="_blank" rel="noopener noreferrer" class="partners__item">
-				<img src="/images/VW.webp" alt="Volkswagen Slovakia" />
+				<Image {...logo("/images/VW.webp")} alt="Volkswagen Slovakia" />
 			</a>
 		</div>
 	</section>
@@ -212,6 +249,56 @@ const t = useTranslations(lang);
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
+	}
+
+	/* About Section */
+	.about {
+		padding: 3rem 0;
+		border-top: 1px solid var(--color-border);
+	}
+
+	.about__title {
+		font-size: 1.75rem;
+		color: var(--color-primary-dark);
+		margin-bottom: 1.5rem;
+	}
+
+	.about p {
+		font-size: 1.0625rem;
+		line-height: 1.7;
+		color: var(--color-text-light);
+		margin-bottom: 1rem;
+	}
+
+	.about__list {
+		list-style: disc;
+		padding-left: 1.5rem;
+		margin-top: 1rem;
+	}
+
+	.about__list li {
+		font-size: 1.0625rem;
+		line-height: 1.7;
+		color: var(--color-text-light);
+		margin-bottom: 0.75rem;
+	}
+
+	/* Services Section */
+	.services {
+		padding: 3rem 0;
+		border-top: 1px solid var(--color-border);
+	}
+
+	.services__title {
+		font-size: 1.75rem;
+		color: var(--color-primary-dark);
+		margin-bottom: 1.5rem;
+	}
+
+	.services p {
+		font-size: 1.0625rem;
+		line-height: 1.7;
+		color: var(--color-text-light);
 	}
 
 	/* Gallery Preview Section */

@@ -58,6 +58,13 @@ export function getAlternateLanguagePath(currentPath: string, targetLang: Lang):
     return `/${targetLang}/${targetSlug}/${roomId}/`;
   }
 
+  // Handle album pages: /sk/fotogaleria/[slug] <-> /en/photo-gallery/[slug]
+  // (album slugs are shared between languages, see src/data/albums.ts)
+  const albumSlug = pathParts[2];
+  if (albumSlug && currentSlug === slugs[currentLang]['photo-gallery']) {
+    return `/${targetLang}/${slugs[targetLang]['photo-gallery']}/${albumSlug}/`;
+  }
+
   // Find the page key from the current slug
   let pageKey: keyof typeof slugs['sk'] = 'index';
 

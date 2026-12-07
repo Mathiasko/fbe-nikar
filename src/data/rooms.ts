@@ -4,8 +4,6 @@
  * Contains all 4 training rooms with features and specifications.
  */
 
-import type { Lang } from '../i18n/ui';
-
 export interface RoomFeatures {
   smartTV: boolean;
   tvScreen: boolean;
@@ -22,7 +20,13 @@ export interface Room {
   id: string;
   name: { sk: string; en: string };
   floor: number;
+  /** Brand swatch color – backgrounds, borders, decorative accents. */
   color: string;
+  /**
+   * Darker shade of `color` for text on white/#f5f5f5 and as a background
+   * behind white text (WCAG AA ≥ 4.5:1 for both).
+   */
+  textColor: string;
   size: number;
   capacity: string;
   features: RoomFeatures;
@@ -32,9 +36,10 @@ export interface Room {
 export const rooms: Room[] = [
   {
     id: 'brown-101',
-    name: { sk: 'Hneda 101', en: 'Brown 101' },
+    name: { sk: 'Hnedá 101', en: 'Brown 101' },
     floor: 1,
     color: '#8B4513',
+    textColor: '#8B4513',
     size: 56,
     capacity: '12-20',
     features: {
@@ -49,17 +54,18 @@ export const rooms: Room[] = [
       audioSystem: true
     },
     images: [
-      '/images/nikar/album1/priestory_21.webp',
-      '/images/nikar/album1/priestory_17.webp',
-      '/images/nikar/album1/priestory_18.webp',
+      '/images/hneda1.webp',
+      '/images/hneda2.webp',
+      '/images/hneda3.webp',
       '/images/floorplan1.webp'
     ]
   },
   {
     id: 'green-102',
-    name: { sk: 'Zelena 102', en: 'Green 102' },
+    name: { sk: 'Zelená 102', en: 'Green 102' },
     floor: 1,
     color: '#228B22',
+    textColor: '#1F7F1F',
     size: 42,
     capacity: '12',
     features: {
@@ -74,17 +80,18 @@ export const rooms: Room[] = [
       audioSystem: true
     },
     images: [
-      '/images/nikar/album1/priestory_29.webp',
-      '/images/nikar/album1/priestory_26.webp',
-      '/images/nikar/album1/priestory_30.webp',
+      '/images/zelena1.webp',
+      '/images/zelena2.webp',
+      '/images/zelena3.webp',
       '/images/floorplan1.webp'
     ]
   },
   {
     id: 'yellow-201',
-    name: { sk: 'Zlta 201', en: 'Yellow 201' },
+    name: { sk: 'Žltá 201', en: 'Yellow 201' },
     floor: 2,
     color: '#DAA520',
+    textColor: '#8A6814',
     size: 56,
     capacity: '12-20',
     features: {
@@ -99,17 +106,18 @@ export const rooms: Room[] = [
       audioSystem: true
     },
     images: [
-      '/images/nikar/album1/priestory_34.webp',
-      '/images/nikar/album1/priestory_32.webp',
-      '/images/nikar/album1/priestory_31.webp',
+      '/images/zlta1.webp',
+      '/images/zlta2.webp',
+      '/images/zlta3.webp',
       '/images/floorplan2.webp'
     ]
   },
   {
     id: 'blue-202',
-    name: { sk: 'Modra 202', en: 'Blue 202' },
+    name: { sk: 'Modrá 202', en: 'Blue 202' },
     floor: 2,
     color: '#4169E1',
+    textColor: '#3D66E0',
     size: 42,
     capacity: '12',
     features: {
@@ -144,7 +152,3 @@ export const featureKeys: (keyof RoomFeatures)[] = [
   'airConditioning',
   'audioSystem'
 ];
-
-export function getRoomName(room: Room, lang: Lang): string {
-  return room.name[lang];
-}

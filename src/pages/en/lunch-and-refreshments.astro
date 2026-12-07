@@ -1,6 +1,8 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { useTranslations } from "../../i18n/utils";
+import { Image } from "astro:assets";
+import { responsiveImage } from "../../lib/images";
 
 const lang = "en";
 const t = useTranslations(lang);
@@ -37,7 +39,7 @@ const t = useTranslations(lang);
 			<div class="service-image">
 				<!-- Add your refreshments image here -->
 				<!-- <img src="/images/refreshments.webp" alt="Refreshments" /> -->
-				<img src="/images/obcerstvenie.webp" alt="Refreshments" />
+				<Image {...responsiveImage("/images/obcerstvenie.webp", 880)} sizes="(max-width: 768px) 100vw, 440px" alt="Refreshments" />
 			</div>
 		</section>
 
@@ -60,7 +62,7 @@ const t = useTranslations(lang);
 			<div class="service-image">
 				<!-- Add your dining image here -->
 				<!-- <img src="/images/dining.webp" alt="Dining" /> -->
-				<img src="/images/jedalen.webp" alt="Dining" />
+				<Image {...responsiveImage("/images/jedalen.webp", 880)} sizes="(max-width: 768px) 100vw, 440px" alt="Dining" />
 			</div>
 		</section>
 

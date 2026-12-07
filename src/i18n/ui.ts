@@ -18,13 +18,13 @@ export const ui = {
     'nav.photoGallery': 'Fotogaléria',
     'nav.contact': 'Kontakt',
     'nav.parking': 'Parkovanie',
+    'nav.submenu': 'podmenu',
 
     // Common UI
-    'ui.languageToggle': 'Zmeniť jazyk',
     'ui.siteName': 'NIKAR Training Center',
 
     // Page titles
-    'page.home.title': 'Úvodná stránka',
+    'page.home.title': 'Prenájom školiacich priestorov v Bratislave',
     'page.roomOverview.title': 'Prehľad miestností',
     'page.roomEquipment.title': 'Zariadenie miestností',
     'page.supportServices.title': 'Obed a občerstvenie',
@@ -52,28 +52,40 @@ export const ui = {
     // Album pages
     'album.backToGallery': 'Späť na galériu',
     'album.photosCount': 'fotografií',
+    'album.photoAlt': '{title} – fotografia {n} z {total}',
+
+    // Lightbox
+    'lightbox.label': 'Prehliadač fotografií',
+    'lightbox.close': 'Zavrieť',
+    'lightbox.prev': 'Predchádzajúca fotografia',
+    'lightbox.next': 'Nasledujúca fotografia',
 
     // Home page
-    'home.intro': 'Nikar Training Center vám ponúka prenájom profesionálnych školiacich priestorov.',
-    'home.introDetail': 'Našim partnerom umožňujeme sústrediť sa na obsah školení tým, že sa nemusia starať o priestory a zázemie.',
+    'home.intro': 'Profesionálny prenájom školiacich priestorov v Bratislave | NIKAR Training Center',
+    'home.introDetail': 'Nikar Training Center vám ponúka prenájom profesionálnych školiacich priestorov v strategickej lokalite Bratislavy. Naším cieľom je vytvoriť pre vás a vašich klientov prostredie, ktoré podporuje efektivitu, vzdelávanie a maximálne sústredenie.',
     'home.slogan.for': 'For',
     'home.slogan.training': 'Training',
     'home.slogan.excellence': 'Excellence',
     'home.featuredGallery': 'Z našej galérie',
-    'home.cta.rooms': 'Prehľad miestností',
-    'home.cta.pricing': 'Cenník',
+    'home.cta.rooms': 'Pozrite si naše miestnosti',
+    'home.cta.pricing': 'Zobraziť cenník',
     'home.partners': 'Partneri',
+    'home.about.title': 'Prečo si vybrať naše priestory?',
+    'home.about.intro': 'Hľadáte ideálne miesto pre váš ďalší kurz, workshop alebo firemnú poradu? Naše moderné školiace miestnosti sú navrhnuté tak, aby spĺňali požiadavky aj tých najnáročnejších lektorov.',
+    'home.about.rooms.label': 'Kompletne vybavené miestnosti:',
+    'home.about.rooms.text': 'Každá sála disponuje modernou audiovizuálnou technikou, vysokorýchlostným Wi-Fi pripojením a klimatizáciou.',
+    'home.about.capacity.label': 'Flexibilná kapacita:',
+    'home.about.capacity.text': 'Ponúkame výber z viacerých miestností (Hnedá, Zelená, Žltá, Modrá), ktoré vieme prispôsobiť počtu vašich účastníkov.',
+    'home.about.access.label': 'Dostupnosť a parkovanie:',
+    'home.about.access.text': 'Nachádzame sa na Liptovskej ulici s výborným prístupom a zabezpečeným parkovaním pre organizátorov aj hostí.',
+    'home.about.service.label': 'Kompletný servis:',
+    'home.about.service.text': 'Zabezpečíme pre vás catering, občerstvenie počas prestávok (coffee break) aj obedové menu, aby vaša akcia prebehla bez starostí.',
+    'home.services.title': 'Konferenčné priestory pre každú príležitosť',
+    'home.services.text': 'Naše konferenčné priestory v Bratislave sú vhodné pre širokú škálu podujatí – od odborných IT kurzov a certifikačných školení až po mäkké zručnosti (soft-skills) a strategické workshopy. Vďaka profesionálnemu prístupu NIKAR Training Center získate partnera, ktorý rozumie potrebám moderného vzdelávania. Vaša spokojnosť a úspech vášho školenia sú pre nás prioritou.',
 
     // Pricing page
     'pricing.roomRentals': 'Prenájom miestností',
     'pricing.catering': 'Catering a občerstvenie',
-    'pricing.room': 'Miestnosť',
-    'pricing.halfDay': 'Poldeň',
-    'pricing.fullDay': 'Celý deň',
-    'pricing.notes': 'Poznámky',
-    'pricing.item': 'Položka',
-    'pricing.price': 'Cena',
-    'pricing.unit': 'Jednotka',
     'pricing.intro': 'Ponúkame flexibilné cenové možnosti pre prenájom školiacich priestorov a doplnkové služby.',
 
     // Room Overview page
@@ -87,50 +99,31 @@ export const ui = {
     'roomOverview.floorplan.floor2': '2. poschodie',
     'roomOverview.floorplan.cafeteria': 'Kaviareň',
 
-    // Room names
-    'room.brown101': 'Hneda 101',
-    'room.green102': 'Zelena 102',
-    'room.yellow201': 'Zlta 201',
-    'room.blue202': 'Modra 202',
-
     // Room details
-    'room.details': 'Podrobnosti o miestnostiach',
-    'room.floor': 'Poschodie',
-    'room.backToOverview': 'Spat na prehlad miestnosti',
-    'room.gallery': 'Galeria',
-    'room.features': 'Vybavenie',
-    'room.otherRooms': 'Dalsie miestnosti',
+    'room.backToOverview': 'Späť na prehľad miestností',
+    'room.otherRooms': 'Ďalšie miestnosti',
 
     // Room feature labels
-    'room.feature.label': 'Vlastnost',
-    'room.feature.size': 'Velkost',
+    'room.feature.label': 'Vlastnosť',
+    'room.feature.size': 'Veľkosť',
     'room.feature.capacity': 'Kapacita',
     'room.feature.smartTV': 'Smart TV',
     'room.feature.tvScreen': 'TV obrazovka',
     'room.feature.secondaryScreen': 'Sekundárna obrazovka',
     'room.feature.flipchart': 'Flipchart',
     'room.feature.wifi': 'WiFi',
-    'room.feature.extraTrainingSpace': 'Moznost dalsieho skoliaceho priestoru',
+    'room.feature.extraTrainingSpace': 'Možnosť ďalšieho školiaceho priestoru',
     'room.feature.terraceAccess': 'Priamy vstup na terasu',
-    'room.feature.barrierFree': 'Bezbarierovy pristup',
-    'room.feature.airConditioning': 'Klimatizacia',
-    'room.feature.audioSystem': 'Audio system',
+    'room.feature.barrierFree': 'Bezbariérový prístup',
+    'room.feature.airConditioning': 'Klimatizácia',
+    'room.feature.audioSystem': 'Audio systém',
 
     // Room Equipment page
     'roomEquipment.intro': 'Všetky naše miestnosti sú vybavené moderným zariadením pre profesionálne školenia a prezentácie.',
-    'roomEquipment.presentation': 'Prezentačná technika',
-    'roomEquipment.presentationItems': 'Projektor a plátno, Interaktívna tabuľa, Whiteboard a fixky, Flipchart',
-    'roomEquipment.audio': 'Audio systém',
-    'roomEquipment.audioItems': 'Mikrofóny (bezdrôtové/stolové), Reproduktory, Konferenčný systém',
-    'roomEquipment.connectivity': 'Pripojenie',
-    'roomEquipment.connectivityItems': 'Vysokorýchlostné WiFi, Sieťové pripojenie, Dostatočné elektrické zásuvky, HDMI/VGA vstupy',
-    'roomEquipment.furniture': 'Nábytok',
-    'roomEquipment.furnitureItems': 'Konferenčné stoly, Ergonomické stoličky, Mobilné stoly pre flexibilné usporiadanie',
     'roomEquipment.additionalNote': 'Ďalšie vybavenie na požiadanie',
     'roomEquipment.additionalText': 'Pre špeciálne požiadavky nás kontaktujte. Radi vám pripravíme miestnosť presne podľa vašich potrieb.',
 
     // Support Services page
-    'supportServices.intro': 'Okrem prenájmu priestorov ponúkame komplexné podporné služby pre vaše školenia a podujatia.',
     'supportServices.refreshments': 'Občerstvenie',
     'supportServices.refreshments.water': 'Minerálna voda 2x0,7l',
     'supportServices.refreshments.hotDrinks': 'Teplé nápoje 2x',
@@ -150,7 +143,6 @@ export const ui = {
     'supportServices.dining.dessert': 'Dezert',
     'supportServices.dining.softDrinks': 'Nealkoholické nápoje',
     'supportServices.dining.glutenFree': 'Bezlepkové obedy a občerstvenie zabezpečíme na požiadanie.',
-    'supportServices.copying': 'Kopírovanie, tlač a viazanie',
     'supportServices.pricingNote': 'Kompletný cenník služieb nájdete na stránke',
     'supportServices.pricingLink': 'Cenník',
 
@@ -164,23 +156,22 @@ export const ui = {
     'contact.email': 'info@nikar.sk',
     'contact.hoursLabel': 'Otváracie hodiny',
     'contact.hours': 'Pondelok - Piatok: 8:00 - 17:00',
-    'contact.locationNote': 'Nachádzame sa v blízkosti Vajnorskej ulice s výbornou dostupnosťou MHD a parkovacími možnosťami.',
     'contact.mapTitle': 'Kde nás nájdete',
 
-    // Parking page
-    'parking.intro': 'Pre návštevníkov NIKAR Training Center je k dispozícii pohodlné parkovanie.',
-    'parking.options.title': 'Možnosti parkovania',
-    'parking.options.onsite': 'Parkovanie v areáli budovy',
-    'parking.options.street': 'Parkovanie na ulici v okolí',
-    'parking.instructions.title': 'Pokyny',
-    'parking.instructions.text': 'Pri príchode sa prosím ohláste na recepcii. Parkovacie miesta sú k dispozícii na základe dostupnosti.',
-    'parking.note': 'Pre viac informácií o parkovaní nás kontaktujte vopred.',
-
     // Cookie consent
-    'cookie.message': 'Táto stránka používa cookies na analýzu návštevnosti. Cookies nám pomáhajú zlepšovať naše služby.',
+    'cookie.message': 'Táto stránka používa cookies na analýzu návštevnosti a zobrazenie obsahu tretích strán (recenzie Google, mapa). Cookies nám pomáhajú zlepšovať naše služby.',
     'cookie.accept': 'Súhlasím',
     'cookie.reject': 'Odmietnuť',
-    'cookie.privacyNote': 'Analytické cookies sa načítajú len s vaším súhlasom.'
+    'cookie.privacyNote': 'Analytické cookies sa načítajú len s vaším súhlasom.',
+    'cookie.settings': 'Nastavenia cookies',
+    'cookie.map.consentNeeded': 'Mapa Google sa zobrazí po prijatí cookies.',
+    'cookie.map.show': 'Prijať cookies a zobraziť mapu',
+    'cookie.map.open': 'Otvoriť v Mapách Google',
+
+    // Google reviews
+    'reviews.title': 'Čo o nás hovoria klienti',
+    'reviews.consentNeeded': 'Recenzie z Google sa zobrazia po prijatí cookies.',
+    'reviews.showReviews': 'Prijať cookies a zobraziť recenzie'
   },
   en: {
     // Navigation
@@ -192,13 +183,13 @@ export const ui = {
     'nav.photoGallery': 'Photo Gallery',
     'nav.contact': 'Contact',
     'nav.parking': 'Parking',
+    'nav.submenu': 'submenu',
 
     // Common UI
-    'ui.languageToggle': 'Change language',
     'ui.siteName': 'NIKAR Training Center',
 
     // Page titles
-    'page.home.title': 'Home',
+    'page.home.title': 'Training Room Rental in Bratislava',
     'page.roomOverview.title': 'Room Overview',
     'page.roomEquipment.title': 'Room Equipment',
     'page.supportServices.title': 'Lunch & Refreshments',
@@ -226,28 +217,40 @@ export const ui = {
     // Album pages
     'album.backToGallery': 'Back to Gallery',
     'album.photosCount': 'photos',
+    'album.photoAlt': '{title} – photo {n} of {total}',
+
+    // Lightbox
+    'lightbox.label': 'Photo viewer',
+    'lightbox.close': 'Close',
+    'lightbox.prev': 'Previous photo',
+    'lightbox.next': 'Next photo',
 
     // Home page
-    'home.intro': 'Nikar Training Center offers professional training facilities for rent.',
-    'home.introDetail': 'Our business partners can enjoy high-end training facilities which thus enable them to fully concentrate on the course content.',
+    'home.intro': 'Professional Training Room Rental in Bratislava | NIKAR Training Center',
+    'home.introDetail': 'Nikar Training Center offers professional training facilities for rent in a strategic location in Bratislava. Our goal is to create an environment that supports efficiency, education, and maximum focus for you and your clients.',
     'home.slogan.for': 'For',
     'home.slogan.training': 'Training',
     'home.slogan.excellence': 'Excellence',
     'home.featuredGallery': 'From Our Gallery',
-    'home.cta.rooms': 'Room Overview',
-    'home.cta.pricing': 'Pricing',
+    'home.cta.rooms': 'Explore Our Rooms',
+    'home.cta.pricing': 'View Pricing',
     'home.partners': 'Partners',
+    'home.about.title': 'Why Choose Our Facilities?',
+    'home.about.intro': 'Looking for the ideal venue for your next course, workshop, or corporate meeting? Our modern training rooms are designed to meet the demands of even the most discerning trainers.',
+    'home.about.rooms.label': 'Fully equipped rooms:',
+    'home.about.rooms.text': 'Each room features modern audiovisual technology, high-speed Wi-Fi, and air conditioning.',
+    'home.about.capacity.label': 'Flexible capacity:',
+    'home.about.capacity.text': 'We offer a selection of rooms (Brown, Green, Yellow, Blue) that can be adapted to your number of participants.',
+    'home.about.access.label': 'Accessibility and parking:',
+    'home.about.access.text': 'Located on Liptovská Street with excellent access and secure parking for organizers and guests.',
+    'home.about.service.label': 'Complete service:',
+    'home.about.service.text': 'We provide catering, coffee break refreshments, and lunch menus so your event runs without worries.',
+    'home.services.title': 'Conference Facilities for Every Occasion',
+    'home.services.text': 'Our conference facilities in Bratislava are suitable for a wide range of events — from professional IT courses and certification training to soft skills and strategic workshops. With the professional approach of NIKAR Training Center, you gain a partner who understands the needs of modern education. Your satisfaction and the success of your training are our priority.',
 
     // Pricing page
     'pricing.roomRentals': 'Room Rentals',
     'pricing.catering': 'Catering & Refreshments',
-    'pricing.room': 'Room',
-    'pricing.halfDay': 'Half Day',
-    'pricing.fullDay': 'Full Day',
-    'pricing.notes': 'Notes',
-    'pricing.item': 'Item',
-    'pricing.price': 'Price',
-    'pricing.unit': 'Unit',
     'pricing.intro': 'We offer flexible pricing options for training room rentals and additional services.',
 
     // Room Overview page
@@ -261,18 +264,8 @@ export const ui = {
     'roomOverview.floorplan.floor2': '2nd Floor',
     'roomOverview.floorplan.cafeteria': 'Cafeteria',
 
-    // Room names
-    'room.brown101': 'Brown 101',
-    'room.green102': 'Green 102',
-    'room.yellow201': 'Yellow 201',
-    'room.blue202': 'Blue 202',
-
     // Room details
-    'room.details': 'Room Details',
-    'room.floor': 'Floor',
     'room.backToOverview': 'Back to Room Overview',
-    'room.gallery': 'Gallery',
-    'room.features': 'Features',
     'room.otherRooms': 'Other rooms',
 
     // Room feature labels
@@ -292,19 +285,10 @@ export const ui = {
 
     // Room Equipment page
     'roomEquipment.intro': 'All our rooms are equipped with modern equipment for professional training and presentations.',
-    'roomEquipment.presentation': 'Presentation Technology',
-    'roomEquipment.presentationItems': 'Projector and screen, Interactive whiteboard, Whiteboard and markers, Flipchart',
-    'roomEquipment.audio': 'Audio System',
-    'roomEquipment.audioItems': 'Microphones (wireless/desktop), Speakers, Conference system',
-    'roomEquipment.connectivity': 'Connectivity',
-    'roomEquipment.connectivityItems': 'High-speed WiFi, Network connection, Ample power outlets, HDMI/VGA inputs',
-    'roomEquipment.furniture': 'Furniture',
-    'roomEquipment.furnitureItems': 'Conference tables, Ergonomic chairs, Mobile tables for flexible arrangements',
     'roomEquipment.additionalNote': 'Additional Equipment on Request',
     'roomEquipment.additionalText': 'For special requirements, please contact us. We will be happy to prepare the room according to your specific needs.',
 
     // Support Services page
-    'supportServices.intro': 'In addition to room rentals, we offer comprehensive support services for your training sessions and events.',
     'supportServices.refreshments': 'Refreshments',
     'supportServices.refreshments.water': 'Mineral water 2x0.7l',
     'supportServices.refreshments.hotDrinks': 'Hot drinks 2x',
@@ -324,7 +308,6 @@ export const ui = {
     'supportServices.dining.dessert': 'Dessert',
     'supportServices.dining.softDrinks': 'Soft drinks',
     'supportServices.dining.glutenFree': 'Gluten-free diet lunch and refreshments we arrange upon request.',
-    'supportServices.copying': 'Copying, printing and binding',
     'supportServices.pricingNote': 'Complete service pricing available on our',
     'supportServices.pricingLink': 'Pricing page',
 
@@ -338,23 +321,22 @@ export const ui = {
     'contact.email': 'info@nikar.sk',
     'contact.hoursLabel': 'Opening Hours',
     'contact.hours': 'Monday - Friday: 8:00 AM - 5:00 PM',
-    'contact.locationNote': 'We are located near Vajnorska Street with excellent public transport access and parking facilities.',
     'contact.mapTitle': 'Find us',
 
-    // Parking page
-    'parking.intro': 'Convenient parking is available for visitors to NIKAR Training Center.',
-    'parking.options.title': 'Parking Options',
-    'parking.options.onsite': 'On-site parking in the building area',
-    'parking.options.street': 'Street parking in the surrounding area',
-    'parking.instructions.title': 'Instructions',
-    'parking.instructions.text': 'Please check in at reception upon arrival. Parking spaces are available on a first-come, first-served basis.',
-    'parking.note': 'For more information about parking, please contact us in advance.',
-
     // Cookie consent
-    'cookie.message': 'This website uses cookies for traffic analysis. Cookies help us improve our services.',
+    'cookie.message': 'This website uses cookies for traffic analysis and to display third-party content (Google reviews, map). Cookies help us improve our services.',
     'cookie.accept': 'Accept',
     'cookie.reject': 'Reject',
-    'cookie.privacyNote': 'Analytics cookies are loaded only with your consent.'
+    'cookie.privacyNote': 'Analytics cookies are loaded only with your consent.',
+    'cookie.settings': 'Cookie settings',
+    'cookie.map.consentNeeded': 'The Google map is shown once you accept cookies.',
+    'cookie.map.show': 'Accept cookies and show map',
+    'cookie.map.open': 'Open in Google Maps',
+
+    // Google reviews
+    'reviews.title': 'What our clients say',
+    'reviews.consentNeeded': 'Google reviews are shown once you accept cookies.',
+    'reviews.showReviews': 'Accept cookies and show reviews'
   }
 } as const;
 
@@ -381,15 +363,3 @@ export const slugs = {
     'parking': 'parking'
   }
 } as const;
-
-// Navigation structure
-export const navigation = [
-  { key: 'index', navKey: 'nav.home' },
-  { key: 'room-overview', navKey: 'nav.roomOverview' },
-  { key: 'room-equipment', navKey: 'nav.roomEquipment' },
-  { key: 'support-services', navKey: 'nav.supportServices' },
-  { key: 'pricing', navKey: 'nav.pricing' },
-  { key: 'parking', navKey: 'nav.parking' },
-  { key: 'photo-gallery', navKey: 'nav.photoGallery' },
-  { key: 'contact', navKey: 'nav.contact' }
-] as const;

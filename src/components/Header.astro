@@ -23,6 +23,7 @@ const roomDetailBasePath = lang === 'sk' ? '/sk/miestnost' : '/en/room';
 
 // Filter out room-equipment from main nav (it will be in dropdown)
 const filteredNavItems = navItems.filter(item => item.href !== roomEquipmentPath);
+const submenuId = 'nav-submenu-rooms';
 ---
 
 <header class="header">
@@ -36,15 +37,25 @@ const filteredNavItems = navItems.filter(item => item.href !== roomEquipmentPath
       <ul class="nav-list">
         {filteredNavItems.map((item) => (
           item.href === roomOverviewPath ? (
-            <li class="nav-item nav-item--dropdown">
-              <a
-                href={item.href}
-                class:list={['nav-link', { active: currentPath === item.href || currentPath === item.href.slice(0, -1) || currentPath.startsWith(roomDetailBasePath) || currentPath === roomEquipmentPath || currentPath === roomEquipmentPath.slice(0, -1) }]}
+            <li class="nav-item nav-item--dropdown" data-dropdown>
+              <div
+                class:list={['nav-link-group', { active: currentPath === item.href || currentPath === item.href.slice(0, -1) || currentPath.startsWith(roomDetailBasePath) || currentPath === roomEquipmentPath || currentPath === roomEquipmentPath.slice(0, -1) }]}
               >
-                {item.label}
-                <span class="dropdown-arrow">▾</span>
-              </a>
-              <ul class="dropdown-menu">
+                <a href={item.href} class="nav-link nav-link--parent">
+                  {item.label}
+                </a>
+                <button
+                  type="button"
+                  class="dropdown-toggle"
+                  aria-expanded="false"
+                  aria-controls={submenuId}
+                  aria-label={`${item.label} – ${t('nav.submenu')}`}
+                  data-dropdown-toggle
+                >
+                  <span class="dropdown-arrow" aria-hidden="true">▾</span>
+                </button>
+              </div>
+              <ul class="dropdown-menu" id={submenuId}>
                 <li>
                   <a
                     href={roomOverviewPath}
@@ -170,8 +181,9 @@ const filteredNavItems = navItems.filter(item => item.href !== roomEquipmentPath
     transition: background-color 0.2s, color 0.2s;
   }
 
+  /* Hover uses the dark primary: white on --color-primary-light (#8B9B20) is only 3.1:1 */
   .nav-link:hover {
-    background-color: var(--color-primary-light);
+    background-color: var(--color-primary-dark);
     color: white;
     text-decoration: none;
   }
@@ -186,9 +198,67 @@ const filteredNavItems = navItems.filter(item => item.href !== roomEquipmentPath
     position: relative;
   }
 
+  /* Parent link + disclosure button share one pill */
+  .nav-link-group {
+    display: flex;
+    align-items: stretch;
+    border-radius: 4px;
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .nav-link-group .nav-link {
+    padding-right: 0.25rem;
+    border-radius: 4px 0 0 4px;
+  }
+
+  .nav-link-group:hover,
+  .nav-link-group:hover .nav-link {
+    background-color: var(--color-primary-dark);
+    color: white;
+  }
+
+  .nav-link-group.active,
+  .nav-link-group.active .nav-link,
+  .nav-link-group.active .dropdown-toggle {
+    background-color: var(--color-primary);
+    color: white;
+  }
+
+  .nav-link-group.active:hover,
+  .nav-link-group.active:hover .nav-link,
+  .nav-link-group.active:hover .dropdown-toggle {
+    background-color: var(--color-primary-dark);
+  }
+
+  .dropdown-toggle {
+    display: flex;
+    align-items: center;
+    padding: 0 0.6rem 0 0.25rem;
+    border: 0;
+    border-radius: 0 4px 4px 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .nav-link-group:hover .dropdown-toggle {
+    color: white;
+  }
+
+  .dropdown-toggle:focus-visible,
+  .nav-link:focus-visible,
+  .dropdown-link:focus-visible {
+    outline: 2px solid var(--color-primary-dark);
+    outline-offset: 2px;
+  }
+
   .dropdown-arrow {
     font-size: 0.75rem;
-    margin-left: 0.25rem;
+    transition: transform 0.2s;
+  }
+
+  .dropdown-toggle[aria-expanded="true"] .dropdown-arrow {
+    transform: rotate(180deg);
   }
 
   .dropdown-menu {
@@ -206,7 +276,12 @@ const filteredNavItems = navItems.filter(item => item.href !== roomEquipmentPath
     padding: 0.5rem 0;
   }
 
-  .nav-item--dropdown:hover .dropdown-menu {
+  /* Open on hover, via the disclosure toggle (.is-open), or – before/without JS –
+     whenever anything inside has keyboard focus. .is-dismissed (Escape / toggle
+     closed) beats a lingering hover, e.g. the sticky hover after a tap on touch. */
+  .nav-item--dropdown:hover:not(.is-dismissed) .dropdown-menu,
+  .nav-item--dropdown:not([data-dropdown-ready]):focus-within .dropdown-menu,
+  .nav-item--dropdown.is-open .dropdown-menu {
     display: block;
   }
 
@@ -221,7 +296,7 @@ const filteredNavItems = navItems.filter(item => item.href !== roomEquipmentPath
   }
 
   .dropdown-link:hover {
-    background-color: var(--color-primary-light);
+    background-color: var(--color-primary-dark);
     color: white;
     text-decoration: none;
   }
@@ -327,11 +402,23 @@ const filteredNavItems = navItems.filter(item => item.href !== roomEquipmentPath
       font-size: 0.8rem;
     }
 
+    /* Center the menu under the whole (wrapped) nav instead of the narrow parent item */
+    .nav-list {
+      position: relative;
+    }
+
+    .nav-item--dropdown {
+      position: static;
+    }
+
     .dropdown-menu {
-      position: fixed;
       left: 50%;
       transform: translateX(-50%);
       max-width: 90vw;
+    }
+
+    .dropdown-toggle {
+      padding: 0 0.5rem 0 0.2rem;
     }
 
     .lang-link {
@@ -346,8 +433,54 @@ const filteredNavItems = navItems.filter(item => item.href !== roomEquipmentPath
       font-size: 0.75rem;
     }
 
-    .dropdown-arrow {
-      display: none;
+    .dropdown-toggle {
+      padding: 0 0.4rem 0 0.1rem;
     }
   }
 </style>
+
+<script>
+  // Disclosure pattern for the rooms dropdown: the toggle button opens/closes it
+  // (keyboard + touch), Escape closes and returns focus to the toggle, and
+  // tabbing/clicking away closes it. Hover still opens it for mouse users.
+  document.querySelectorAll<HTMLElement>('[data-dropdown]').forEach((item) => {
+    const toggle = item.querySelector<HTMLButtonElement>('[data-dropdown-toggle]');
+    if (!toggle) return;
+
+    const setOpen = (open: boolean) => {
+      item.classList.toggle('is-open', open);
+      item.classList.toggle('is-dismissed', !open);
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    const reset = () => {
+      item.classList.remove('is-open', 'is-dismissed');
+      toggle.setAttribute('aria-expanded', 'false');
+    };
+
+    // From here on the toggle drives keyboard access instead of :focus-within.
+    item.setAttribute('data-dropdown-ready', '');
+
+    toggle.addEventListener('click', () => {
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    item.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      const focusInside = item.contains(document.activeElement);
+      setOpen(false);
+      if (focusInside) toggle.focus();
+    });
+
+    item.addEventListener('focusout', (event) => {
+      if (!item.contains(event.relatedTarget as Node | null)) reset();
+    });
+
+    item.addEventListener('mouseleave', () => {
+      if (item.classList.contains('is-dismissed')) item.classList.remove('is-dismissed');
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!item.contains(event.target as Node)) reset();
+    });
+  });
+</script>

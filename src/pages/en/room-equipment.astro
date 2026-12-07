@@ -7,6 +7,8 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { useTranslations } from '../../i18n/utils';
+import { Image } from 'astro:assets';
+import { siteImage } from '../../lib/images';
 
 const lang = 'en';
 const t = useTranslations(lang);
@@ -85,7 +87,7 @@ const equipmentItems = [
       {equipmentItems.map((item) => (
         <div class="equipment-item" id={item.id}>
           <div class="equipment-item__image">
-            <img src={item.image} alt={item.title} loading="lazy" />
+            <Image src={siteImage(item.image)} alt={item.title} width={160} height={160} densities={[1, 2]} />
           </div>
           <div class="equipment-item__cube">
             <span class="cube"></span>

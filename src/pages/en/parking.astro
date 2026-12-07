@@ -1,6 +1,8 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { useTranslations } from "../../i18n/utils";
+import { Image } from "astro:assets";
+import { responsiveImage } from "../../lib/images";
 
 const lang = "en";
 const t = useTranslations(lang);
@@ -19,19 +21,11 @@ const t = useTranslations(lang);
 				<h2>How to Get Here</h2>
 				<div class="maps-grid">
 					<div class="map-item">
-						<img
-							src="/images/bigMap.webp"
-							alt="Map showing route to NIKAR Training Center"
-							class="map-image"
-						/>
+						<Image {...responsiveImage("/images/bigMap.webp", 880)} sizes="(max-width: 700px) 100vw, 440px" alt="Map showing route to NIKAR Training Center" class="map-image" />
 						<p class="map-caption">Route to our center</p>
 					</div>
 					<div class="map-item">
-						<img
-							src="/images/smallMap.webp"
-							alt="Map showing entrance and parking location"
-							class="map-image"
-						/>
+						<Image {...responsiveImage("/images/smallMap.webp", 880)} sizes="(max-width: 700px) 100vw, 440px" alt="Map showing entrance and parking location" class="map-image" />
 						<p class="map-caption">Entrance and parking</p>
 					</div>
 				</div>
@@ -93,7 +87,7 @@ const t = useTranslations(lang);
 						<p>Please follow traffic signs when arriving.</p>
 					</div>
 					<div class="warning-image">
-						<img src="/images/pristup.webp" alt="One-way street information" class="access-image" />
+						<Image {...responsiveImage("/images/pristup.webp", 1400)} sizes="(max-width: 900px) 100vw, 900px" alt="One-way street information" class="access-image" />
 					</div>
 				</div>
 			</div>
@@ -108,19 +102,19 @@ const t = useTranslations(lang);
 				</ul>
 				<div class="bike-images">
 					<div class="bike-image-item">
-						<img src="/images/bike.webp" alt="Motorcycle parking" class="bike-image" />
+						<Image {...responsiveImage("/images/bike.webp", 880)} sizes="(max-width: 700px) 100vw, 440px" alt="Motorcycle parking" class="bike-image" />
 						<p class="bike-caption">Motorcycle parking</p>
 					</div>
 					<div class="bike-image-item">
-						<img src="/images/bicycle.webp" alt="Bicycle parking" class="bike-image" />
+						<Image {...responsiveImage("/images/bicycle.webp", 880)} sizes="(max-width: 700px) 100vw, 440px" alt="Bicycle parking" class="bike-image" />
 						<p class="bike-caption">Bicycle parking</p>
 					</div>
 					<div class="bike-image-item">
-						<img src="/images/out1.webp" alt="Building exterior" class="bike-image" />
+						<Image {...responsiveImage("/images/out1.webp", 880)} sizes="(max-width: 700px) 100vw, 440px" alt="Parking space at the NIKAR Training Center entrance" class="bike-image" />
 						<p class="bike-caption">Parking 1</p>
 					</div>
 					<div class="bike-image-item">
-						<img src="/images/out2.webp" alt="Building exterior" class="bike-image" />
+						<Image {...responsiveImage("/images/out2.webp", 880)} sizes="(max-width: 700px) 100vw, 440px" alt="Parking spaces in front of the NIKAR Training Center building" class="bike-image" />
 						<p class="bike-caption">Parking 2</p>
 					</div>
 				</div>

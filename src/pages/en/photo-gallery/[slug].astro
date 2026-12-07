@@ -1,22 +1,17 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import AlbumMasonry from '../../../components/AlbumMasonry.astro';
-import { getAllAlbums, getAlbumBySlug } from '../../../data/albums';
+import { getAllAlbums, type Album } from '../../../data/albums';
 import { useTranslations } from '../../../i18n/utils';
 
 export function getStaticPaths() {
-  const albums = getAllAlbums();
-  return albums.map((album) => ({
+  return getAllAlbums().map((album) => ({
     params: { slug: album.slug },
+    props: { album },
   }));
 }
 
-const { slug } = Astro.params;
-const album = getAlbumBySlug(slug);
-
-if (!album) {
-  return Astro.redirect('/en/photo-gallery/');
-}
+const { album } = Astro.props as { album: Album };
 
 const lang = 'en';
 const t = useTranslations(lang);
@@ -41,7 +36,7 @@ const description = album.description?.en || '';
     <p class="album-count">{album.images.length} {t('album.photosCount')}</p>
   </div>
 
-  <AlbumMasonry images={album.images} albumTitle={title} />
+  <AlbumMasonry images={album.images} albumTitle={title} lang={lang} />
 </BaseLayout>
 
 <style>

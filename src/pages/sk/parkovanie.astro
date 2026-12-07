@@ -1,6 +1,8 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { useTranslations } from "../../i18n/utils";
+import { Image } from "astro:assets";
+import { responsiveImage } from "../../lib/images";
 
 const lang = "sk";
 const t = useTranslations(lang);
@@ -19,19 +21,11 @@ const t = useTranslations(lang);
 				<h2>Ako sa k nám dostanete</h2>
 				<div class="maps-grid">
 					<div class="map-item">
-						<img
-							src="/images/bigMap.webp"
-							alt="Mapa s trasou k NIKAR Training Center"
-							class="map-image"
-						/>
+						<Image {...responsiveImage("/images/bigMap.webp", 880)} sizes="(max-width: 700px) 100vw, 440px" alt="Mapa s trasou k NIKAR Training Center" class="map-image" />
 						<p class="map-caption">Trasa k nášmu centru</p>
 					</div>
 					<div class="map-item">
-						<img
-							src="/images/smallMap.webp"
-							alt="Mapa s umiestnením vchodu a parkovania"
-							class="map-image"
-						/>
+						<Image {...responsiveImage("/images/smallMap.webp", 880)} sizes="(max-width: 700px) 100vw, 440px" alt="Mapa s umiestnením vchodu a parkovania" class="map-image" />
 						<p class="map-caption">Vchod a parkovanie</p>
 					</div>
 				</div>
@@ -93,11 +87,7 @@ const t = useTranslations(lang);
 						<p>Pri príchode prosím dbajte na dopravné značenie.</p>
 					</div>
 					<div class="warning-image">
-						<img
-							src="/images/pristup.webp"
-							alt="Informácia o jednosmerných uliciach"
-							class="access-image"
-						/>
+						<Image {...responsiveImage("/images/pristup.webp", 1400)} sizes="(max-width: 900px) 100vw, 900px" alt="Informácia o jednosmerných uliciach" class="access-image" />
 					</div>
 				</div>
 			</div>
@@ -108,23 +98,23 @@ const t = useTranslations(lang);
 				<ul class="parking-list">
 					<li><strong>Bicykle:</strong> Chránené parkovanie za budovou na terase</li>
 					<li><strong>Motocykle:</strong> Parkovanie pri vchode do budovy</li>
-					<li><strong>Autá:</strong> 2 parkovacie miesta z Liptovskej ulice + 5 parkovacie miesta z Turčianskej ulice</li>
+					<li><strong>Autá:</strong> 2 parkovacie miesta z Liptovskej ulice + 5 parkovacích miest z Turčianskej ulice</li>
 				</ul>
 				<div class="bike-images">
 					<div class="bike-image-item">
-						<img src="/images/bike.webp" alt="Parkovanie pre motocykle" class="bike-image" />
+						<Image {...responsiveImage("/images/bike.webp", 880)} sizes="(max-width: 700px) 100vw, 440px" alt="Parkovanie pre motocykle" class="bike-image" />
 						<p class="bike-caption">Parkovanie pre motocykle</p>
 					</div>
 					<div class="bike-image-item">
-						<img src="/images/bicycle.webp" alt="Parkovanie pre bicykle" class="bike-image" />
+						<Image {...responsiveImage("/images/bicycle.webp", 880)} sizes="(max-width: 700px) 100vw, 440px" alt="Parkovanie pre bicykle" class="bike-image" />
 						<p class="bike-caption">Parkovanie pre bicykle</p>
 					</div>
 					<div class="bike-image-item">
-						<img src="/images/out1.webp" alt="Exteriér budovy" class="bike-image" />
+						<Image {...responsiveImage("/images/out1.webp", 880)} sizes="(max-width: 700px) 100vw, 440px" alt="Parkovacie miesto pri vchode do NIKAR Training Center" class="bike-image" />
 						<p class="bike-caption">Parkovanie 1</p>
 					</div>
 					<div class="bike-image-item">
-						<img src="/images/out2.webp" alt="Exteriér budovy" class="bike-image" />
+						<Image {...responsiveImage("/images/out2.webp", 880)} sizes="(max-width: 700px) 100vw, 440px" alt="Parkovacie miesta pred budovou NIKAR Training Center" class="bike-image" />
 						<p class="bike-caption">Parkovanie 2</p>
 					</div>
 				</div>

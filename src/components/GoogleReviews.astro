@@ -1,0 +1,144 @@
+---
+/**
+ * Google reviews widget (Trustindex).
+ *
+ * The widget is created at trustindex.io (connected to the NIKAR Training Center
+ * Google Business Profile). Its ID goes in PUBLIC_TRUSTINDEX_WIDGET_ID in .env;
+ * when the ID is empty the section is not rendered at all.
+ *
+ * Trustindex loads third-party scripts and Google profile photos, so the widget
+ * is only loaded after the visitor accepts cookies (see CookieConsent.astro).
+ */
+import { useTranslations, type Lang } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const widgetId = (import.meta.env.PUBLIC_TRUSTINDEX_WIDGET_ID ?? '').trim();
+---
+
+{widgetId && (
+  <section class="google-reviews" aria-labelledby="google-reviews-title">
+    <h2 id="google-reviews-title" class="google-reviews__title">{t('reviews.title')}</h2>
+
+    <div id="google-reviews-widget" class="google-reviews__widget"></div>
+
+    <div id="google-reviews-placeholder" class="google-reviews__placeholder" hidden>
+      <p>{t('reviews.consentNeeded')}</p>
+      <button id="google-reviews-accept" type="button" class="google-reviews__btn">
+        {t('reviews.showReviews')}
+      </button>
+    </div>
+  </section>
+)}
+
+{widgetId && (
+  <script is:inline define:vars={{ widgetId }}>
+    (function() {
+      var widget = document.getElementById('google-reviews-widget');
+      var placeholder = document.getElementById('google-reviews-placeholder');
+      var acceptBtn = document.getElementById('google-reviews-accept');
+
+      // window.nikarConsent comes from CookieConsent.astro (end of <body>).
+      function hasConsent() {
+        return !!(window.nikarConsent && window.nikarConsent.has());
+      }
+
+      function loadWidget() {
+        if (widget.dataset.loaded) return;
+        widget.dataset.loaded = '1';
+        placeholder.hidden = true;
+        // Trustindex renders the widget in place of its loader script tag.
+        var script = document.createElement('script');
+        script.defer = true;
+        script.async = true;
+        script.src = 'https://cdn.trustindex.io/loader.js?' + encodeURIComponent(widgetId);
+        widget.appendChild(script);
+      }
+
+      function init() {
+        if (hasConsent()) {
+          loadWidget();
+        } else if (!widget.dataset.loaded) {
+          placeholder.hidden = false;
+        }
+      }
+
+      if (window.nikarConsent || document.readyState !== 'loading') {
+        init();
+      } else {
+        document.addEventListener('DOMContentLoaded', init);
+      }
+
+      // Fired by CookieConsent.astro when the visitor accepts.
+      window.addEventListener('nikar:consent-accepted', loadWidget);
+
+      // Explicit opt-in from the placeholder: same as accepting in the banner.
+      acceptBtn.addEventListener('click', function() {
+        if (window.nikarConsent) {
+          window.nikarConsent.accept();
+        } else {
+          loadWidget();
+        }
+      });
+    })();
+  </script>
+)}
+
+<style>
+  .google-reviews {
+    padding: 3rem 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .google-reviews__title {
+    text-align: center;
+    margin-bottom: 2rem;
+    font-size: 1.75rem;
+    color: var(--color-primary-dark);
+  }
+
+  .google-reviews__widget {
+    min-height: 1px;
+  }
+
+  .google-reviews__placeholder {
+    max-width: 36rem;
+    margin: 0 auto;
+    padding: 1.5rem;
+    text-align: center;
+    background-color: var(--color-background-alt);
+    border-radius: 8px;
+    color: var(--color-text-light);
+  }
+
+  .google-reviews__placeholder[hidden] {
+    display: none;
+  }
+
+  .google-reviews__placeholder p {
+    margin: 0 0 1rem;
+  }
+
+  .google-reviews__btn {
+    padding: 0.75rem 1.5rem;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-primary-dark);
+    background: transparent;
+    border: 2px solid var(--color-primary);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .google-reviews__btn:hover,
+  .google-reviews__btn:focus-visible {
+    background-color: var(--color-primary);
+    color: white;
+  }
+</style>

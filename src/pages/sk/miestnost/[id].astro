@@ -5,23 +5,22 @@
  * Two-column layout: feature table on left, images on right.
  * Matches the original NIKAR site design.
  */
+import { Image } from 'astro:assets';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { rooms, featureKeys } from '../../../data/rooms';
+import Lightbox from '../../../components/Lightbox.astro';
+import { rooms, featureKeys, type Room } from '../../../data/rooms';
 import { useTranslations } from '../../../i18n/utils';
+import { siteImage, lightboxImage } from '../../../lib/images';
 import type { GetStaticPaths } from 'astro';
 
 export const getStaticPaths: GetStaticPaths = () => {
   return rooms.map((room) => ({
     params: { id: room.id },
+    props: { room },
   }));
 };
 
-const { id } = Astro.params;
-const room = rooms.find((r) => r.id === id);
-
-if (!room) {
-  return Astro.redirect('/sk/prehlad-miestnosti/');
-}
+const { room } = Astro.props as { room: Room };
 
 const lang = 'sk';
 const t = useTranslations(lang);
@@ -45,15 +44,27 @@ const roomNumber = room.id.split('-')[1];
 // Get all rooms for navigation (including current)
 const allRooms = rooms;
 
-// Get room color name for header
+// Room color name for the heading (genitive), e.g. "hnedej"
 const colorNames: Record<string, string> = {
   'brown': 'hnedej',
   'green': 'zelenej',
-  'yellow': 'zltej',
+  'yellow': 'žltej',
   'blue': 'modrej'
 };
 const colorKey = room.id.split('-')[0];
 const colorNameSk = colorNames[colorKey] || colorKey;
+
+// Photos: room.images holds "/images/…" paths; render their src/assets copies
+const images = room.images.map(siteImage);
+const photoAlt = (index: number) => {
+  if (room.images[index].includes('floorplan')) return `${room.name[lang]} – pôdorys poschodia`;
+  if (index === 0) return `${room.name[lang]} – hlavná fotografia`;
+  return `${room.name[lang]} – fotografia ${index + 1}`;
+};
+const lightboxId = `lightbox-${room.id}`;
+const lightboxItems = await Promise.all(
+  images.map((image, index) => lightboxImage(image, photoAlt(index)))
+);
 ---
 
 <BaseLayout
@@ -69,34 +80,32 @@ const colorNameSk = colorNames[colorKey] || colorKey;
     <div class="room-detail-layout">
       {/* Left column: Feature table */}
       <div class="room-features-column">
-        <table class="room-feature-table">
-          <thead>
-            <tr>
-              <th class="room-feature-table__header" colspan="2">
-                <span class="room-feature-table__title">Vybavenie {colorNameSk} školiacej miestnosti</span>
-                <span class="room-feature-table__number" style={`color: ${room.color};`}>{roomNumber}</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>m²</td>
-              <td class="room-feature-table__value">{room.size}</td>
-            </tr>
-            <tr>
-              <td>Pocet miest 'U' sedenia</td>
-              <td class="room-feature-table__value">{room.capacity} miest</td>
-            </tr>
-            {featureKeys.map((featureKey) => (
+        <div class="room-feature-card">
+          <h1 class="room-feature-table__header">
+            <span class="room-feature-table__title">Vybavenie {colorNameSk} školiacej miestnosti</span>
+            <span class="room-feature-table__number" style={`color: ${room.textColor};`}>{roomNumber}</span>
+          </h1>
+          <table class="room-feature-table">
+            <tbody>
               <tr>
-                <td>{t(featureTranslationKeys[featureKey])}</td>
-                <td class="room-feature-table__value">
-                  {room.features[featureKey] ? <span class="checkmark">&#10004;</span> : ''}
-                </td>
+                <td>m²</td>
+                <td class="room-feature-table__value">{room.size}</td>
               </tr>
-            ))}
-          </tbody>
-        </table>
+              <tr>
+                <td>Počet miest pri sedení do „U“</td>
+                <td class="room-feature-table__value">{room.capacity} miest</td>
+              </tr>
+              {featureKeys.map((featureKey) => (
+                <tr>
+                  <td>{t(featureTranslationKeys[featureKey])}</td>
+                  <td class="room-feature-table__value">
+                    {room.features[featureKey] ? <span class="checkmark">&#10004;</span> : ''}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
         {/* All rooms navigation */}
         <div class="other-rooms">
@@ -106,7 +115,8 @@ const colorNameSk = colorNames[colorKey] || colorKey;
               <a
                 href={`/sk/miestnost/${r.id}/`}
                 class={`other-rooms__link ${r.id === room.id ? 'other-rooms__link--current' : ''}`}
-                style={`color: ${r.color};`}
+                style={`color: ${r.textColor};`}
+                aria-current={r.id === room.id ? 'page' : undefined}
               >
                 {r.name[lang].split(' ')[0]}
               </a>
@@ -118,28 +128,43 @@ const colorNameSk = colorNames[colorKey] || colorKey;
 
       {/* Right column: Images */}
       <div class="room-images-column">
-        {room.images.length > 0 && (
+        {images.length > 0 && (
           <>
             {/* Hero image */}
-            <a href={`#lightbox-${room.id}-0`} class="room-hero-link">
-              <img
-                src={room.images[0]}
-                alt={`${room.name[lang]} - hlavná fotografia`}
+            <a
+              href={lightboxItems[0].src}
+              class="room-hero-link"
+              data-lightbox-open={lightboxId}
+              data-lightbox-index="0"
+            >
+              <Image
+                src={images[0]}
+                alt={photoAlt(0)}
                 class="room-hero-image"
-                loading="eager"
+                width={1200}
+                widths={[480, 800, 1200]}
+                sizes="(max-width: 900px) 100vw, 690px"
+                priority
               />
             </a>
 
             {/* Thumbnail row */}
-            {room.images.length > 1 && (
+            {images.length > 1 && (
               <div class="room-thumbnails">
-                {room.images.slice(1).map((image, index) => (
-                  <a href={`#lightbox-${room.id}-${index + 1}`} class="room-thumbnail-link">
-                    <img
+                {images.slice(1).map((image, index) => (
+                  <a
+                    href={lightboxItems[index + 1].src}
+                    class="room-thumbnail-link"
+                    data-lightbox-open={lightboxId}
+                    data-lightbox-index={index + 1}
+                  >
+                    <Image
                       src={image}
-                      alt={`${room.name[lang]} - foto ${index + 2}`}
+                      alt={photoAlt(index + 1)}
                       class="room-thumbnail"
-                      loading="lazy"
+                      width={480}
+                      widths={[240, 480]}
+                      sizes="(max-width: 600px) 50vw, 230px"
                     />
                   </a>
                 ))}
@@ -150,35 +175,7 @@ const colorNameSk = colorNames[colorKey] || colorKey;
       </div>
     </div>
 
-    {/* Lightbox overlays */}
-    {room.images.map((image, index) => (
-      <div id={`lightbox-${room.id}-${index}`} class="lightbox">
-        <a href="#" class="lightbox__overlay" aria-label="Zavriet"></a>
-        <a href="#" class="lightbox__close" aria-label="Zavriet">&times;</a>
-        <div class="lightbox__content">
-          <img src={image} alt={`${room.name[lang]} - foto ${index + 1}`} class="lightbox__image" />
-          {room.images.length > 1 && (
-            <>
-              <a
-                href={`#lightbox-${room.id}-${index === 0 ? room.images.length - 1 : index - 1}`}
-                class="lightbox__nav lightbox__prev"
-                aria-label="Predchadzajuca fotografia"
-              >
-                &#10094;
-              </a>
-              <a
-                href={`#lightbox-${room.id}-${index === room.images.length - 1 ? 0 : index + 1}`}
-                class="lightbox__nav lightbox__next"
-                aria-label="Nasledujuca fotografia"
-              >
-                &#10095;
-              </a>
-            </>
-          )}
-        </div>
-        <span class="lightbox__counter">{index + 1} / {room.images.length}</span>
-      </div>
-    ))}
+    <Lightbox id={lightboxId} items={lightboxItems} lang={lang} label={room.name[lang]} />
   </div>
 </BaseLayout>
 
@@ -214,16 +211,22 @@ const colorNameSk = colorNames[colorKey] || colorKey;
     min-width: 0;
   }
 
+  .room-feature-card {
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+  }
+
   .room-feature-table {
     width: 100%;
     border-collapse: collapse;
-    background: var(--color-background);
-    border: 1px solid var(--color-border);
   }
 
   .room-feature-table__header {
     background: var(--color-background-alt);
     padding: 1rem;
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.2;
     text-align: left;
   }
 
@@ -340,105 +343,6 @@ const colorNameSk = colorNames[colorKey] || colorKey;
     object-fit: cover;
   }
 
-  /* Lightbox overlay */
-  .lightbox {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.9);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-  }
-
-  .lightbox:target {
-    display: flex;
-  }
-
-  .lightbox__overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1000;
-  }
-
-  .lightbox__close {
-    position: absolute;
-    top: 1rem;
-    right: 1.5rem;
-    color: white;
-    font-size: 3rem;
-    font-weight: 300;
-    line-height: 1;
-    text-decoration: none;
-    padding: 0.5rem;
-    z-index: 1001;
-  }
-
-  .lightbox__close:hover {
-    color: var(--color-primary);
-  }
-
-  .lightbox__content {
-    position: relative;
-    max-width: 90vw;
-    max-height: 85vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .lightbox__image {
-    max-width: 90vw;
-    max-height: 85vh;
-    object-fit: contain;
-    border-radius: 4px;
-  }
-
-  .lightbox__nav {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    color: white;
-    font-size: 2.5rem;
-    font-weight: 300;
-    text-decoration: none;
-    padding: 1rem;
-    background: rgba(0, 0, 0, 0.3);
-    border-radius: 4px;
-    z-index: 1001;
-  }
-
-  .lightbox__nav:hover {
-    background: rgba(0, 0, 0, 0.6);
-    color: var(--color-primary);
-  }
-
-  .lightbox__prev {
-    left: 1rem;
-  }
-
-  .lightbox__next {
-    right: 1rem;
-  }
-
-  .lightbox__counter {
-    position: absolute;
-    bottom: 1.5rem;
-    left: 50%;
-    transform: translateX(-50%);
-    color: white;
-    font-size: 0.9rem;
-    background: rgba(0, 0, 0, 0.5);
-    padding: 0.5rem 1rem;
-    border-radius: 4px;
-  }
-
   /* Responsive */
   @media (max-width: 900px) {
     .room-detail-layout {
@@ -464,17 +368,6 @@ const colorNameSk = colorNames[colorKey] || colorKey;
       font-size: 2.5rem;
     }
 
-    .lightbox__close {
-      top: 0.5rem;
-      right: 0.75rem;
-      font-size: 2.5rem;
-    }
-
-    .lightbox__nav {
-      font-size: 2rem;
-      padding: 0.75rem;
-    }
-
     .other-rooms {
       flex-direction: column;
       align-items: flex-start;
@@ -498,15 +391,6 @@ const colorNameSk = colorNames[colorKey] || colorKey;
 
     .room-thumbnails {
       gap: 0.5rem;
-    }
-
-    .lightbox__nav {
-      font-size: 1.5rem;
-      padding: 0.5rem;
-    }
-
-    .lightbox__close {
-      font-size: 2rem;
     }
   }
 </style>

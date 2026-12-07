@@ -33,17 +33,16 @@ const nagyIdentikit2Images = import.meta.glob<{ default: ImageMetadata }>(
 );
 
 // Helper to extract images from glob result
+// Sorts by the glob key (source file path), numerically by the trailing number.
+// Don't read `image.src` here: touching `.src` of an imported image marks it as
+// referenced and makes Astro copy the full-resolution original into the build.
 function getImagesFromGlob(
   glob: Record<string, { default: ImageMetadata }>
 ): ImageMetadata[] {
-  return Object.values(glob)
-    .map((module) => module.default)
-    .sort((a, b) => {
-      // Sort by filename numerically
-      const aNum = parseInt(a.src.match(/(\d+)\.webp/)?.[1] || '0');
-      const bNum = parseInt(b.src.match(/(\d+)\.webp/)?.[1] || '0');
-      return aNum - bNum;
-    });
+  const fileNumber = (path: string) => parseInt(path.match(/(\d+)\.webp$/)?.[1] || '0');
+  return Object.entries(glob)
+    .sort(([aPath], [bPath]) => fileNumber(aPath) - fileNumber(bPath))
+    .map(([, module]) => module.default);
 }
 
 // Pre-process images
@@ -69,7 +68,7 @@ export interface Album {
 // Category colors matching existing GalleryCard usage
 const CATEGORY_COLORS = {
   premises: '#6B4423',
-  exhibition: '#7B8B4B',
+  exhibition: '#66743E', // darkened from #7B8B4B so the white badge text passes WCAG AA
   saleExhibition: '#6B7B00',
   opening: '#6B7B00',
 };
@@ -209,10 +208,6 @@ export const albums: Album[] = [
     images: nagyIdentikit2,
   },
 ];
-
-export function getAlbumBySlug(slug: string): Album | undefined {
-  return albums.find((album) => album.slug === slug);
-}
 
 export function getAllAlbums(): Album[] {
   return albums;

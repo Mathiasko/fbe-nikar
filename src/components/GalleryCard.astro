@@ -27,14 +27,15 @@ const Tag = href ? 'a' : 'article';
   <div class="gallery-card__image-wrapper">
     <Image
       src={imageSrc}
-      alt={title}
+      alt=""
       class="gallery-card__image"
+      width={640}
       widths={[320, 480, 640]}
       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
     />
   </div>
   <div class="gallery-card__content">
-    <h3 class="gallery-card__title">{title}</h3>
+    <h2 class="gallery-card__title">{title}</h2>
     {subtitle && <p class="gallery-card__subtitle">{subtitle}</p>}
   </div>
   <span class="gallery-card__category" style={`background-color: ${categoryColor}`}>

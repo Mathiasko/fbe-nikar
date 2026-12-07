@@ -28,11 +28,18 @@ This document describes how to build and deploy the NIKAR Training Center websit
 2. Upload the **contents** of the `dist/` folder to your web server root
    - Upload all files and folders inside `dist/`
    - Do NOT upload the `dist/` folder itself - upload its contents
+   - **Do NOT overwrite the live `prices.json`** unless you re-downloaded it
+     first — see "Prices" below
 
 3. The site structure should look like this on your server:
    ```
    /                     (web root)
-   ├── index.html        (redirects to /sk/)
+   ├── .htaccess         (redirects, 404 page, caching)
+   ├── index.html        (fallback redirect to /sk/)
+   ├── 404.html          (page not found)
+   ├── prices.json       (edited on the server, see below)
+   ├── robots.txt
+   ├── sitemap-index.xml
    ├── sk/               (Slovak pages)
    │   ├── index.html
    │   ├── cennik/
@@ -46,36 +53,36 @@ This document describes how to build and deploy the NIKAR Training Center websit
    └── _astro/           (CSS and images)
    ```
 
-## Google Sheets Pricing Integration
+## Prices (`prices.json`) — edited on the server
 
-The site can pull pricing data from Google Sheets at build time.
+> **Warning:** room and catering prices are loaded by the browser from
+> `/prices.json`, and the owner edits that file **directly on the server**.
+> The copy in `public/prices.json` (and therefore `dist/prices.json`) can be
+> out of date. Uploading `dist/` blindly will overwrite the live prices.
+>
+> Before every upload, do **one** of these:
+>
+> 1. Re-download the live file into `public/` and rebuild:
+>    ```bash
+>    curl -s https://nikar.sk/prices.json -o public/prices.json
+>    ```
+>    then check it is valid JSON and run the build again, **or**
+> 2. Skip `prices.json` when uploading the contents of `dist/`.
 
-### Setup
+To change prices, edit `prices.json` on the server (keep it valid JSON). No
+rebuild is needed; browsers pick up the change within about 5 minutes
+(the cache time set in `.htaccess`).
 
-1. Create a Google Sheet with your pricing data (see `.env.example` for format)
+## `.htaccess`, 404 page, sitemap
 
-2. Make the sheet public: **Share > Anyone with the link > Viewer**
-
-3. Copy `.env.example` to `.env`:
-   ```bash
-   cp .env.example .env
-   ```
-
-4. Add your Google Sheets ID to `.env`:
-   ```
-   PUBLIC_SHEETS_ID=your_sheet_id_here
-   ```
-   Find the ID in your sheet URL: `docs.google.com/spreadsheets/d/[THIS_IS_THE_ID]/edit`
-
-5. Rebuild and redeploy
-
-### Updating Prices
-
-1. Edit your Google Sheet
-2. Run `npm run build` on your development machine
-3. Upload the new `dist/` contents to your server
-
-Note: Changes to the spreadsheet require a new build. The site does not fetch data at runtime.
+- `dist/.htaccess` (from `public/.htaccess`) holds the HTTPS/www redirects, the
+  old-site `?t=..&p=..` redirects, the `/` → `/sk/` redirect, the custom 404
+  page and the browser-caching rules. Many FTP clients hide dot-files: make
+  sure it is uploaded.
+- `dist/404.html` is the bilingual "page not found" page.
+- `dist/sitemap-index.xml` (+ `sitemap-0.xml`) and `dist/robots.txt` are
+  generated for search engines; the site URL comes from `site` in
+  `astro.config.mjs` (`https://nikar.sk`).
 
 ## Development
 
@@ -88,8 +95,9 @@ The site runs at `http://localhost:4321`
 
 ## Technical Notes
 
-- **Zero JavaScript**: The site works without JavaScript enabled
-- **Static HTML/CSS only**: No server-side processing required
+- **Static site**: No server-side processing required; JavaScript is only used
+  for the cookie banner, consent-gated Google content (reviews, map) and
+  loading `prices.json`
 - **No database**: All content is built into static HTML files
 - **Bilingual**: Slovak (sk) and English (en) versions at separate URLs
 
@@ -104,9 +112,9 @@ The site runs at `http://localhost:4321`
 - Check browser console for 404 errors
 
 ### Pricing not updating
-- Confirm the Google Sheet is public
-- Verify `PUBLIC_SHEETS_ID` is correct in `.env`
-- Run a fresh build: `npm run build`
+- Check that `prices.json` on the server is valid JSON
+- Browsers may cache it for up to 5 minutes
+- Make sure a recent upload of `dist/` did not overwrite it with an older copy
 
 ## Support
 
