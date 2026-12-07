@@ -85,11 +85,28 @@ const cards = data
 // terms, July 2025) — then only the rating summary is shown, as a badge.
 const hasCards = cards.length > 0;
 
+// Strings for the client-side live update (see <script>): the page ships the
+// build-time rating and refreshes it from /api/google-rating.php.
+const liveI18n = JSON.stringify({
+  locale,
+  labels: { excellent: t('reviews.label.excellent'), veryGood: t('reviews.label.veryGood'), good: t('reviews.label.good') },
+  basedOnOne: t('reviews.basedOn.one'),
+  basedOnOther: t('reviews.basedOn.other'),
+  starsLabel: t('reviews.starsLabel'),
+});
+
 const summaryFill = data ? `${Math.max(0, Math.min(100, (data.rating / 5) * 100))}%` : '0%';
 ---
 
 {data && (
-  <section class="google-reviews" aria-labelledby="google-reviews-title" data-google-reviews>
+  <section
+    class="google-reviews"
+    aria-labelledby="google-reviews-title"
+    data-google-reviews
+    data-rating={data.rating}
+    data-review-count={data.reviewCount}
+    data-live-i18n={liveI18n}
+  >
     <h2 id="google-reviews-title" class="google-reviews__title">{t(hasCards ? 'reviews.title' : 'reviews.titleRatingOnly')}</h2>
 
     <div class:list={['google-reviews__layout', { 'google-reviews__layout--summary-only': !hasCards }]}>
@@ -101,7 +118,7 @@ const summaryFill = data ? `${Math.max(0, Math.min(100, (data.rating / 5) * 100)
         <p class="reviews-summary__count">
           <span class="reviews-summary__rating">{ratingFormat.format(data.rating)}</span>
           {' · '}
-          {basedOn(data.reviewCount)}
+          <span class="reviews-summary__based">{basedOn(data.reviewCount)}</span>
         </p>
         <p class="google-wordmark" aria-label="Google">
           <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
@@ -219,7 +236,46 @@ const summaryFill = data ? `${Math.max(0, Math.min(100, (data.rating / 5) * 100)
     }
   }
 
-  document.querySelectorAll<HTMLElement>('[data-google-reviews]').forEach(initReviews);
+  /**
+   * Live rating: the HTML carries the rating from build time; the PHP
+   * endpoint (public/api/google-rating.php, refreshed from Google once a day)
+   * may have a newer one. Any failure keeps the build-time values.
+   */
+  async function refreshRating(section: HTMLElement) {
+    try {
+      const response = await fetch('/api/google-rating.php');
+      if (!response.ok) return;
+      const live = await response.json();
+      const rating = Number(live.rating);
+      const count = Number(live.reviewCount);
+      if (!(rating > 0 && rating <= 5) || !(count > 0)) return;
+      if (rating === Number(section.dataset.rating) && count === Number(section.dataset.reviewCount)) return;
+
+      const i18n = JSON.parse(section.dataset.liveI18n!);
+      const formatted = new Intl.NumberFormat(i18n.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(rating);
+      const label = rating >= 4.5 ? i18n.labels.excellent : rating >= 4 ? i18n.labels.veryGood : i18n.labels.good;
+
+      const set = (selector: string, text: string) => {
+        const el = section.querySelector<HTMLElement>(selector);
+        if (el) el.textContent = text;
+      };
+      set('.reviews-summary__label', label);
+      set('.reviews-summary__rating', formatted);
+      set('.reviews-summary__based', (count === 1 ? i18n.basedOnOne : i18n.basedOnOther).replace('{count}', String(count)));
+      const stars = section.querySelector<HTMLElement>('.stars--large');
+      stars?.setAttribute('aria-label', i18n.starsLabel.replace('{rating}', formatted));
+      stars?.querySelector<HTMLElement>('.stars__fill')?.style.setProperty('width', `${(rating / 5) * 100}%`);
+      section.dataset.rating = String(rating);
+      section.dataset.reviewCount = String(count);
+    } catch {
+      // Offline, no PHP (e.g. astro dev) or bad JSON: keep build-time values.
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-google-reviews]').forEach((section) => {
+    initReviews(section);
+    refreshRating(section);
+  });
 </script>
 
 <style>

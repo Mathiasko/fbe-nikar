@@ -122,14 +122,29 @@ For questions about this website, contact your developer.
 
 ## Google rating (home page)
 
-The Google rating badge is fetched from the Google Places API **at build time**
-(`src/lib/google-reviews.ts`). It needs `GOOGLE_PLACES_API_KEY` and
-`GOOGLE_PLACE_ID` in `.env` (see `.env.example`); without them the section is
-simply left out and the build still works.
+The rating badge (e.g. "Vynikajúce ★★★★★ 4,8 · na základe 21 recenzií") updates
+**automatically** — no rebuild needed when new reviews arrive:
 
-- The rating is baked into the HTML, so **rebuild and re-upload at least once a
-  month** to keep it current (Google's terms also expect refreshed data).
-- Google does not return review texts to API keys billed in the EU (Maps
-  Platform EEA terms, July 2025), so the site shows the rating badge with links
-  to all reviews on Google. Review cards render automatically if review data is
-  ever returned.
+1. At build time the current rating is baked into the HTML (instant display,
+   works even if PHP is off).
+2. In the browser, the page then asks `/api/google-rating.php` for the latest
+   numbers. That PHP script asks Google **at most once a day** and caches the
+   answer on the server (~30 API requests/month, within Google's free usage).
+
+Setup:
+
+- `.env` needs `GOOGLE_PLACES_API_KEY` and `GOOGLE_PLACE_ID` (see
+  `.env.example`). Without them the section is left out; the build still works.
+- The build writes `dist/api/google-rating.config.php` (contains the API key)
+  — it's executed by PHP, never shown, and `api/.htaccess` blocks downloading
+  it. It is git-ignored with the rest of `dist/`.
+- **Upload the `api/` folder with everything else**, including the hidden
+  `api/.htaccess`.
+- After uploading, check that https://nikar.sk/api/google-rating.php shows
+  `{"rating":…}` and that https://nikar.sk/api/google-rating.config.php is
+  **403 Forbidden**.
+
+Google does not return review texts to API keys billed in the EU (Maps Platform
+EEA terms, July 2025), so the site shows the rating badge with links to all
+reviews on Google. Review cards render automatically if review data is ever
+returned at build time.
